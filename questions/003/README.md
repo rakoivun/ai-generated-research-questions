@@ -61,7 +61,16 @@ Although increasing locality $r = k + 1$ lowers the exponential growth rate $\fr
 
 ---
 
-## 3. Reproducing the checks
+## 3. Why this matters (relevance and limitations)
+
+- **Design limits of near-permutation cryptographic layers (*almost liftings*):** In lightweight and bit-sliced symmetric cryptography (generalizing Keccak's $\chi$ layer; see Haugland & Omland, 2026), designers sometimes trade strict bijectivity for lower gate depth or latency while keeping preimage multiplicity bounded ($|F_n^{-1}(y)| \le c$) and avoiding exact affine input–output relations (`NoAffineComponent`). Question 003 asks whether **every** such sparse, bounded-collision, affine-free layer *must* sacrifice an exponentially growing number of unreachable states ($2^{\Omega(n)}$), or whether $n$-dependent sparse wiring can shrink the unreachable set to sub-exponential size ($O(1)$ or $n^{O(1)}$ states).
+- **Non-geometric vs. contiguous cellular-automata dynamics:** For fixed contiguous-radius 1D cellular automata, periodic image sizes are governed by de Bruijn transfer-matrix eigenvalues. Allowing $r$ coordinate offsets that scale with $n$ (as in bit-permutation + local S-box architectures) breaks 1D transfer-matrix locality; resolving Question 003 would show whether bounded *combinatorial* locality alone enforces an exponential Garden-of-Eden floor once affine shortcuts are excluded.
+- **Direct clarification of [Question 001](../001/README.md):** Phenomenon A shows that raising algebraic degree from $2$ to $3$ immediately achieves $|F_n^{-1}(y)| \le 2$ without affine components ($\chi^{(3)}_{\mathrm{adj}}$ on $n = 6m$), isolating **quadratic vs. cubic degree** as the exact structural boundary in Question 001.
+- **Limitations:** Absence of exact affine components does not guard against high-probability *approximate* linear correlations or differential trails, and no direct cryptographic security proof or circuit complexity lower bound is claimed. See [significance.md](significance.md) and [references.md](references.md) for the full rubric and literature log.
+
+---
+
+## 4. Reproducing the checks
 
 ```sh
 python questions/003/experiments.py --verify-only

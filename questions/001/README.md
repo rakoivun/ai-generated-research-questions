@@ -59,11 +59,18 @@ Testing all $256$ shift-equivariant local rules $r(x_i, x_{i+1}, x_{i+2})$ acros
 
 ---
 
-## 3. Reproducing the checks
+## 3. Why this matters (relevance and limitations)
+
+- **Minimal-degree near-bijections without linear shortcuts:** Shift-invariant quadratic maps (degree $2$) achieve minimal nonlinear gate depth in bit-sliced hardware and zero-knowledge / MPC-friendly primitives. In known quadratic families, bounding collisions to $|F_n^{-1}(y)| \le 2$ relies on exact affine invariants ($F_{2m, m+1}$), whereas eliminating affine invariants ($\chi_{2m}$) pushes preimage multiplicity to $\ge 3$ (while [Question 003](../003/README.md) shows degree $3$ *can* achieve $|F_n^{-1}(y)| \le 2$ without affine components). Resolving Question 001 would determine whether degree $2$ imposes a fundamental algebraic obstruction between 2-to-1 collision caps and affine-freeness.
+- **Limitations:** Specialist structural question in Boolean transformations and cellular automata; excluding exact affine relations does not rule out approximate Walsh correlations or establish cryptographic security. See [significance.md](significance.md) and [references.md](references.md) for the full rubric and literature log.
+
+---
+
+## 4. Reproducing the checks
 
 From the repository root:
 
 ```sh
 python questions/001/experiments.py --verify-only
-lake build --wfail
+lean -DwarningAsError=true questions/001/Question.lean
 ```
