@@ -21,6 +21,30 @@ DOMAINS: dict[str, str] = {
         "restricted sumsets A +^hat A, additive energy E(A), zero-sum thresholds, and Cayley graph "
         "clique/independence/diameter trade-offs."
     ),
+    "number_theory_arithmetic": (
+        "Elementary, multiplicative, and modular number theory: arithmetic functions (totient phi(n), "
+        "divisor sum sigma(n), divisor count tau(n), Mobius mu(n), p-adic valuations v_p), multiplicative "
+        "orders ord_n(a), power-sum congruences mod n, representation counts, and sharp obstructions "
+        "where composite moduli violate prime-modulus identities."
+    ),
+    "spectral_and_extremal_graphs": (
+        "Extremal, structural, and algebraic finite graph theory on deterministic graph families "
+        "(circulant graphs, Paley graphs, Kneser graphs, generalized Petersen graphs, trees): "
+        "closed-walk and triangle inequalities, independence vs clique vs chromatic numbers, "
+        "girth-diameter-degree trade-offs, and cospectral non-isomorphic pairs."
+    ),
+    "polynomials_finite_fields": (
+        "Polynomials and rational maps over finite fields F_p[x]: value-set cardinalities |{f(x) : x in F_p}| "
+        "of sparse polynomials (trinomials/tetranomials x^d + a x^k + b x), permutation polynomial "
+        "exceptions across primes p, irreducibility patterns, and iterate cycle/tree statistics of "
+        "polynomial dynamical systems x -> f(x) mod p."
+    ),
+    "enumerative_combinatorics_permutations": (
+        "Exact enumerative combinatorics on permutations S_n, set partitions, and integer partitions: "
+        "joint distributions of descents, inversions, excedances, fixed points, and cycle counts; "
+        "word/power images in S_n and A_n; pattern avoidance with parity/congruence constraints; "
+        "and unexpected unimodality or divisibility laws across n = 3..9."
+    ),
 }
 
 KNOWN_BASELINES: dict[str, list[str]] = {
@@ -76,6 +100,38 @@ KNOWN_BASELINES: dict[str, list[str]] = {
             "Singer / Bose Sidon Bound (ALREADY KNOWN): Max Sidon set in Z/nZ has size (1 + o(1)) sqrt(n)."
         ),
     ],
+    "number_theory_arithmetic": [
+        (
+            "Classical Congruences (ALREADY KNOWN — DO NOT RE-PROPOSE): Fermat's Little Theorem "
+            "(a^{p-1} = 1 mod p), Euler's theorem (a^{phi(n)} = 1 mod n), Wilson's theorem "
+            "((p-1)! = -1 mod p), Quadratic Reciprocity, and Legendre's v_p(n!) formula."
+        ),
+        (
+            "Korselt's Criterion (ALREADY KNOWN): Composite n is Carmichael iff n is squarefree and "
+            "(p - 1) | (n - 1) for every prime p | n (smallest is 561)."
+        ),
+    ],
+    "spectral_and_extremal_graphs": [
+        (
+            "Classical Extremal Bounds (ALREADY KNOWN — DO NOT RE-PROPOSE): Mantel's theorem "
+            "(triangle-free max edges floor(n^2/4)), Turan's theorem, Moore degree-diameter bound, "
+            "and Lovasz Kneser chromatic number chi(KG(n, k)) = n - 2k + 2."
+        ),
+    ],
+    "polynomials_finite_fields": [
+        (
+            "Classical F_p[x] Results (ALREADY KNOWN — DO NOT RE-PROPOSE): Number of monic irreducibles "
+            "of degree d over F_p is (1/d) sum_{k|d} mu(d/k) p^k; x^d permutes F_p iff gcd(d, p-1) = 1; "
+            "Dickson polynomial permutation criterion; Weil curve point-count bound."
+        ),
+    ],
+    "enumerative_combinatorics_permutations": [
+        (
+            "Classical S_n Results (ALREADY KNOWN — DO NOT RE-PROPOSE): Single length-3 pattern avoidance "
+            "equals Catalan number C_n = binomial(2n,n)/(n+1); MacMahon equidistribution of maj and inv; "
+            "derangement count !n = round(n!/e); Eulerian numbers symmetry."
+        ),
+    ],
 }
 
 
@@ -90,11 +146,12 @@ Return ONLY a valid JSON object matching this exact schema:
   "python_code": "Complete runnable Python 3 script that prints clear tabular/JSON metrics to stdout"
 }
 Rules for `python_code`:
-- Must run standalone under `python script.py` in under 8 seconds (keep exhaustive loops to `<= 2^14` or `<= 50,000` operations so it never times out!).
-- Double-check your mathematical definitions in code (e.g., `S_n` has `n!` permutations; XOR in Python is `^`, NOT `|`; verify on a tiny sanity case with `assert` inside your script!).
+- Must run standalone under `python script.py` in under 8 seconds (keep exhaustive loops to `<= 100,000` operations so it never times out!).
+- **EXACT ENUMERATION ONLY**: NEVER use `random` sampling or strided `itertools.islice(..., step)` sampling! Always compute 100% EXACT deterministic invariants over complete finite domains (e.g. all `x in range(p)` for primes `p <= 47`, all permutations in `S_n` for `n <= 7`, all graphs in a deterministic parametric family, all `n <= 5000` in number theory).
+- Double-check your mathematical definitions in code (verify on a tiny base case with `assert` inside your script!).
 - NEVER re-test an already-known baseline listed in `Known Baselines` or `Previously Explored Questions`; invent a genuinely new operator, composition, or structural parameter.
-- Use only standard library (`itertools`, `math`, `collections`, `fractions`, `json`) and optionally `numpy`.
-- Print exact numerical tables/summaries (including at least one small concrete parameter like `n=4` or `p=3` suitable for a Lean `#guard` check) to stdout."""
+- Use only standard library (`itertools`, `math`, `collections`, `fractions`, `functools`, `json`) and optionally `numpy`.
+- Print exact numerical tables/summaries (including at least one small concrete parameter like `n=4` or `p=5` suitable for an exact Lean `#guard` check) to stdout."""
 
 
 QUESTION_GENERATOR_SYSTEM = """You are the Mathematical Question Generator.
@@ -170,22 +227,49 @@ STRICT LEAN 4.12 RULES:
 3. For `Fin n` indexing and `Nat` inequality proofs:
    - NEVER invent lemma names like `Nat.zero_lt_of_pos`! Note that in `4 ≤ n ∧ P`, `4 ≤ n` is NOT in tactic scope inside `P`; either bind `∃ (h : 0 < n), ...` before `by omega`, or quantify over `(pos : Fin n)` directly.
    - To express "arbitrarily large `n`", write `∀ N : Nat, ∃ n : Nat, N ≤ n ∧ 4 ≤ n ∧ ...` (do NOT use a finite `List Nat` to represent an infinite sequence!).
-4. You may reuse any of these verified Lean 4.12 idioms directly when working over `GF(2)^n`:
+4. You may reuse any of these verified Lean 4.12 (`import Std`) idioms across domains (Boolean vectors, modular arithmetic / number theory, finite fields `F_p`, graphs, subsets, permutations):
 ```lean
 import Std
 
-abbrev Vec (n : Nat) := Fin n → Bool
-infixl:65 " ^^ " => xor
+-- === General finite enumeration & duplicate-free counting (no HashSet needed!) ===
+def distinctCount {α : Type} (eqFn : α → α → Bool) (xs : List α) : Nat :=
+  (xs.foldl (fun acc x => if acc.any (fun y => eqFn x y) then acc else x :: acc) []).length
 
 def finRange : (n : Nat) → List (Fin n)
   | 0 => []
   | n + 1 => ⟨0, Nat.zero_lt_succ n⟩ :: (finRange n).map Fin.succ
 
+def allSubsets {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | x :: xs =>
+    let rest := allSubsets xs
+    rest ++ rest.map (fun s => x :: s)
+
+-- All permutations of a duplicate-free `List Nat` (e.g. `allPerms (List.range n)` for `S_n`):
+def insertEverywhere (x : Nat) : List Nat → List (List Nat)
+  | [] => [[x]]
+  | y :: ys => (x :: y :: ys) :: (insertEverywhere x ys).map (fun zs => y :: zs)
+
+def allPerms : List Nat → List (List Nat)
+  | [] => [[]]
+  | x :: xs => (allPerms xs).foldl (fun acc p => acc ++ insertEverywhere x p) []
+
+-- === Number theory & modular arithmetic over Z/nZ and F_p ===
+def isPrime (n : Nat) : Bool :=
+  2 ≤ n && (List.range n).all (fun d => d < 2 || d == n || n % d != 0)
+
+def IsPrimeProp (p : Nat) : Prop := isPrime p = true
+
+def modPow (base exp modulus : Nat) : Nat :=
+  if modulus == 0 then 0 else
+  (List.range exp).foldl (fun acc _ => (acc * base) % modulus) (1 % modulus)
+
+-- === GF(2)^n Boolean vector helpers ===
+abbrev Vec (n : Nat) := Fin n → Bool
+infixl:65 " ^^ " => xor
+
 def shiftIdx {n : Nat} (i : Fin n) (offset : Nat) : Fin n :=
   ⟨(i.val + offset) % n, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
-
-def finOfNat {n : Nat} (h : 0 < n) (k : Nat) : Fin n :=
-  ⟨k % n, Nat.mod_lt _ h⟩
 
 def vecEq {n : Nat} (x y : Vec n) : Bool :=
   (finRange n).all (fun i => x i == y i)
@@ -197,9 +281,6 @@ def allVecs : (n : Nat) → List (Vec n)
     (tails.map (fun t => Fin.cases false (fun i => t i))) ++
     (tails.map (fun t => Fin.cases true (fun i => t i)))
 
-def cyclicShift (s : Nat) {n : Nat} (x : Vec n) : Vec n :=
-  fun i => x (shiftIdx i s)
-
 def fiberSize {n : Nat} (F : Vec n → Vec n) (y : Vec n) : Nat :=
   (allVecs n).countP (fun x => vecEq (F x) y)
 
@@ -209,10 +290,10 @@ def imageSize {n : Nat} (F : Vec n → Vec n) : Nat :=
 def maxFiberSize {n : Nat} (F : Vec n → Vec n) : Nat :=
   (allVecs n).foldl (fun acc y => Nat.max acc (fiberSize F y)) 0
 ```
-5. **BOOLEAN OPERATORS IN LEAN 4**:
-   - With `infixl:65 " ^^ " => xor` from the prelude above, write GF(2) XOR directly as `a ^^ b ^^ c` (or `xor a b`) — **NEVER `a || b`** (`||` is inclusive OR, which fails `#guard`!) and **NEVER `⊕`** (`⊕` is reserved for `Sum` of types in Lean 4!).
-   - AND is `a && b` (higher precedence 70 than `⊕` 65); NOT is `!a`.
-   - `shiftIdx` works for ALL `n : Nat` with NO `0 < n` proof parameter needed — NEVER add unused `(h : ...)` proof arguments to your definitions!
+5. **TIPS FOR NON-BOOLEAN DOMAINS IN LEAN 4**:
+   - Prefer `Nat` modular arithmetic `(a + b) % p`, `(a * b) % p`, `(a + p - b % p) % p` over `List.range p` together with `distinctCount (· == ·)` instead of `Std.HashSet` or `Set`! Everything over `Nat` and `List` evaluates fast in `#guard` with zero `BEq`/`Hashable` typeclass errors!
+   - Remember `(p : Nat)` has `IsPrimeProp p` defined cleanly via `isPrime p = true`.
+   - With `infixl:65 " ^^ " => xor`, write Boolean XOR as `a ^^ b`, NEVER `a || b` or `⊕`.
 6. **MANDATORY `#guard` GROUNDING AGAINST PYTHON DATA**:
    - You MUST include at least one `#guard` statement (e.g., `#guard imageSize (myMap 4) == ...` or `#guard maxFiberSize (myMap 4) == ...`) evaluating your Lean helper definitions on a small concrete parameter (`n ≤ 6` or `p ≤ 5` so `#guard` runs instantaneously!) and matching the exact numerical value printed in the raw Python experiment output!
    - Do NOT fake or hardcode a constant function just to pass `#guard`; the `#guard` must call the exact same map/object constructor used inside `def question : Prop`!
