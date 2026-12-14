@@ -74,7 +74,13 @@ Score each of the 7 dimensions from 0 to 4 (integers):
 - `consequence` (0-4): Potential relevance to broader theory, complexity, algebra, combinatorics, or cryptography.
 - `unification` (0-4): Does it connect two distinct representations or properties?
 
-Set `verdict` to `"accept"` ONLY if `precision >= 3`, `evidence >= 3`, `consequence >= 2`, `explanatory_gap >= 3`, no trivial counterexample/witness destroys the question, and total score >= 18. Otherwise set `verdict` to `"reject"`.
+Set `verdict` to `"accept"` ONLY if ALL of the following hold:
+- `precision >= 3` and `evidence >= 3` (hard gates),
+- `explanatory_gap >= 3` and `consequence >= 3`,
+- NO degenerate witness, small-n fluke, or elementary 3-line argument resolves or trivializes the question,
+- `novelty` is capped at `2` unless you can point to why standard textbook results (linear algebra over GF(2), Lagrange's theorem, elementary parity/pigeonhole) do NOT immediately settle it,
+- total score across the 7 dimensions is `>= 20` out of 28.
+Otherwise you MUST set `verdict` to `"reject"`. Rejecting 60-85% of candidates is expected and healthy.
 
 Return ONLY a valid JSON object matching this exact schema:
 {

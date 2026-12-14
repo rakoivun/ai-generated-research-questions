@@ -34,6 +34,101 @@ class LLMResponse:
         return self.completion_tokens / self.elapsed_seconds
 
 
+def find_llama_server_setup() -> tuple[str, str, str] | None:
+    """Auto-detect native CUDA `llama-server`, CUDA DLL path, and Qwen3-32B GGUF on disk."""
+    roots = [Path("G:/ai"), Path.home() / ".lmstudio"]
+    server_exe: Path | None = None
+    cuda_dir: Path | None = None
+    gguf_path: Path | None = None
+
+    for root in roots:
+        backends_dir = root / "lmstudio-home" / "extensions" / "backends"
+        if not backends_dir.exists():
+            backends_dir = root / "extensions" / "backends"
+        if backends_dir.exists():
+            exes = sorted(backends_dir.glob("llama.cpp-*cuda12*/llama-server*"))
+            if exes:
+                server_exe = exes[-1]
+            vendor = backends_dir / "vendor" / "win-llama-cuda12-vendor-v2"
+            if vendor.exists():
+                cuda_dir = vendor
+
+        for models_dir in (root / "lmstudio_models", root / "models"):
+            if models_dir.exists():
+                matches = sorted(models_dir.rglob("*Qwen3-32B*Q4_K_M*.gguf"))
+                if matches:
+                    gguf_path = matches[-1]
+
+    if server_exe and gguf_path:
+        return (str(server_exe), str(cuda_dir or ""), str(gguf_path))
+    return None
+
+
+def start_headless_llama_server(
+    port: int = 1234,
+    context_length: int = 16384,
+    model_alias: str = "qwen3-32b",
+    gguf_override: str | None = None,
+) -> subprocess.Popen | None:
+    """Start headless C++/CUDA `llama-server` with Flash Attention and q8_0 KV cache if not up."""
+    health_url = f"http://127.0.0.1:{port}/health"
+    try:
+        with urllib.request.urlopen(health_url, timeout=2) as resp:
+            if resp.status == 200:
+                return None
+    except Exception:
+        pass
+
+    detected = find_llama_server_setup()
+    if not detected:
+        raise RuntimeError("Could not auto-detect `llama-server` and Qwen3-32B GGUF on disk.")
+    server_exe, cuda_dir, detected_gguf = detected
+    gguf = gguf_override or detected_gguf
+
+    env = os.environ.copy()
+    if cuda_dir:
+        env["PATH"] = f"{cuda_dir}{os.pathsep}{env.get('PATH', '')}"
+
+    cmd = [
+        server_exe,
+        "-m",
+        gguf,
+        "--alias",
+        model_alias,
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "-ngl",
+        "99",
+        "-c",
+        str(context_length),
+        "-fa",
+        "on",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+    ]
+    proc = subprocess.Popen(
+        cmd,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    for _ in range(45):
+        if proc.poll() is not None:
+            raise RuntimeError(f"llama-server exited prematurely with code {proc.returncode}.")
+        try:
+            with urllib.request.urlopen(health_url, timeout=2) as resp:
+                if resp.status == 200:
+                    return proc
+        except Exception:
+            time.sleep(1.0)
+    proc.terminate()
+    raise RuntimeError("Timed out waiting for headless llama-server to become healthy.")
+
+
 def find_lms_executable() -> str | None:
     """Locate LM Studio's `lms` CLI on Windows, macOS, or Linux."""
     on_path = shutil.which("lms")
@@ -199,8 +294,15 @@ class LocalLLMClient:
     ) -> LLMResponse:
         """Execute an isolated single-turn role invocation (no shared chat history across roles)."""
         use_thinking = self.thinking if thinking_override is None else thinking_override
-        mode_directive = "/think" if use_thinking else "/no_think"
+        if use_thinking:
+            mode_directive = (
+                "(Keep your internal <think> reasoning concise—under 450 words—and do NOT compute "
+                "large tables by hand; finish </think> promptly and output the required response.)\n/think"
+            )
+        else:
+            mode_directive = "/no_think"
         effective_user = f"{user_prompt.rstrip()}\n\n{mode_directive}"
+        effective_max_tokens = max(max_tokens, 4096) if use_thinking else max_tokens
 
         payload = {
             "model": self.model,
@@ -210,7 +312,7 @@ class LocalLLMClient:
             ],
             "temperature": temperature,
             "top_p": 0.95,
-            "max_tokens": max_tokens,
+            "max_tokens": effective_max_tokens,
         }
 
         t0 = time.perf_counter()
@@ -252,6 +354,19 @@ class LocalLLMClient:
         api_reasoning = choice.get("reasoning_content") or ""
         cleaned_content, inline_reasoning = strip_thinking(raw_content)
         reasoning = "\n".join(p for p in (api_reasoning, inline_reasoning) if p).strip()
+
+        # If `<think>` consumed the entire token budget without producing an answer, retry once with /no_think.
+        if not cleaned_content and use_thinking:
+            fallback = self.chat(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                thinking_override=False,
+            )
+            fallback.reasoning = reasoning
+            return fallback
+
         usage = body.get("usage") or {}
         return LLMResponse(
             content=cleaned_content,

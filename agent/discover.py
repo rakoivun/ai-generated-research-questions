@@ -12,6 +12,7 @@ from agent.llm import (
     ensure_lms_model_loaded,
     extract_code_block,
     extract_json_object,
+    start_headless_llama_server,
 )
 from agent.prompts import (
     CRITIC_SYSTEM,
@@ -46,6 +47,7 @@ def formalize_with_repair(
             prompt,
             temperature=0.2,
             max_tokens=2500,
+            thinking_override=False,
         )
         last_code = extract_code_block(resp.content)
         check = check_lean_formalization(last_code, lean_bin=lean_bin)
@@ -83,7 +85,13 @@ def run_iteration(
         f"{recent_summary}\n\n"
         f"Propose one new computational experiment and commit your falsifiable prediction BEFORE execution."
     )
-    exp_resp = client.chat(EXPLORER_SYSTEM, explorer_user, temperature=0.7, max_tokens=2500)
+    exp_resp = client.chat(
+        EXPLORER_SYSTEM,
+        explorer_user,
+        temperature=0.75,
+        max_tokens=2500,
+        thinking_override=False,
+    )
     print(
         f"[Explorer] {exp_resp.completion_tokens} tok in {exp_resp.elapsed_seconds:.1f}s "
         f"({exp_resp.tokens_per_second:.1f} tok/s)"
@@ -115,6 +123,7 @@ def run_iteration(
             fix_prompt,
             temperature=0.1,
             max_tokens=2000,
+            thinking_override=False,
         )
         py_code = extract_code_block(fix_resp.content)
         store.conn.execute("UPDATE experiments SET python_code = ? WHERE id = ?", (py_code, exp_id))
@@ -189,9 +198,9 @@ def run_iteration(
         raw_verdict == "accept"
         and precision >= 3
         and evidence >= 3
-        and consequence >= 2
+        and consequence >= 3
         and gap >= 3
-        and total_score >= 18
+        and total_score >= 20
     )
     verdict = "accept" if accepted else "reject"
     store.add_review(
@@ -251,6 +260,11 @@ def main() -> None:
         help="Local model identifier (default: qwen3-32b).",
     )
     parser.add_argument(
+        "--auto-llama",
+        action="store_true",
+        help="Automatically start headless native CUDA `llama-server` (Flash Attention + q8_0 KV cache).",
+    )
+    parser.add_argument(
         "--auto-lms",
         action="store_true",
         help="Automatically start LM Studio server and load `--model` onto the RTX 4090 GPU.",
@@ -258,8 +272,8 @@ def main() -> None:
     parser.add_argument(
         "--context-length",
         type=int,
-        default=4096,
-        help="Context length when loading model via `--auto-lms` (default: 4096 for 24 GB VRAM alongside desktop).",
+        default=16384,
+        help="Context length (default: 16384 with --auto-llama q8_0 KV cache; capped to 4096 if --auto-lms).",
     )
     parser.add_argument(
         "--thinking",
@@ -284,11 +298,19 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if args.auto_lms:
-        print(f"Ensuring LM Studio server is running with `{args.model}` on GPU...")
+    llama_proc = None
+    if args.auto_llama:
+        print(f"Ensuring headless CUDA `llama-server` is running `{args.model}` (ctx={args.context_length}, KV=q8_0)...")
+        llama_proc = start_headless_llama_server(
+            context_length=args.context_length,
+            model_alias=args.model,
+        )
+    elif args.auto_lms:
+        lms_ctx = min(args.context_length, 8192)
+        print(f"Ensuring LM Studio server is running with `{args.model}` on GPU (ctx={lms_ctx})...")
         ensure_lms_model_loaded(
             model_key=args.model,
-            context_length=args.context_length,
+            context_length=lms_ctx,
             gpu_offload="max",
         )
 
@@ -308,18 +330,24 @@ def main() -> None:
         for i in range(1, args.iterations + 1):
             d_key = args.domains[(i - 1) % len(args.domains)]
             d_desc = DOMAINS.get(d_key, d_key)
-            res = run_iteration(
-                iteration=i,
-                domain_key=d_key,
-                domain_desc=d_desc,
-                client=client,
-                store=store,
-                lean_bin=lean_bin,
-                formalize_all=args.formalize_all,
-            )
+            try:
+                res = run_iteration(
+                    iteration=i,
+                    domain_key=d_key,
+                    domain_desc=d_desc,
+                    client=client,
+                    store=store,
+                    lean_bin=lean_bin,
+                    formalize_all=args.formalize_all,
+                )
+            except Exception as exc:
+                print(f"[Iteration {i} error] {exc}")
+                res = {"iteration": i, "domain": d_key, "status": "iteration_error", "error": str(exc)}
             summary.append(res)
     finally:
         store.close()
+        if llama_proc is not None:
+            llama_proc.terminate()
 
     print("\n=== Run Summary ===")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
