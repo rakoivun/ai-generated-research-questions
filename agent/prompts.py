@@ -5,19 +5,51 @@ from __future__ import annotations
 DOMAINS: dict[str, str] = {
     "boolean_systems": (
         "Finite nonlinear Boolean transformations F : GF(2)^n -> GF(2)^n, cellular automata, "
-        "algebraic normal form (ANF) degree, support locality, preimage multiplicity (fiber sizes), "
-        "image deficit, and exact or approximate affine/Walsh invariants. "
-        "Baseline already known (Question 001): F_{2m, m+1}(x)_i = x_i ^ (x_{i+1} & x_{i+m+1}) "
-        "achieves missing=2^{m-1} and max_fiber=2 via affine pair-parity cancellation, while "
-        "chi_{2m}(x)_i = x_i ^ ((~x_{i+1}) & x_{i+2}) has 0 affine components but max_fiber=3, "
-        "and 0 of the 256 3-consecutive-bit rules satisfy non-bijective + max_fiber<=2 + 0 affine components."
+        "algebraic normal form (ANF) degree of iterated compositions F^k, support locality, "
+        "preimage multiplicity spectra (distribution of fiber sizes), image deficit under "
+        "asymmetric or multi-term quadratic/cubic rules, Walsh-Hadamard spectral plateaus, "
+        "and reversibility parity dichotomies (odd vs even n, or gcd(n, offset) regimes)."
     ),
     "finite_algebra": (
-        "Finite algebraic and combinatorial structures: finite groups, matrix rings over F_p, "
-        "Cayley graph diameter/girth/spectrum, commutator maps, word maps (x, y) -> w(x, y) "
-        "(measuring image size and fiber uniformity), and representation-theoretic or additive "
-        "obstructions across growing families of finite structures."
+        "Finite algebraic and combinatorial structures: finite non-abelian groups, matrix rings "
+        "M_2(F_p) or upper-triangular/Heisenberg groups over F_p, Cayley graph diameter/girth, "
+        "word maps (x, y) -> x^a y^b or [x, y]^k (measuring exact fiber uniformity and image "
+        "density across primes p), nilpotency/idempotent counts, and sum-product or "
+        "representation-theoretic obstructions."
     ),
+}
+
+KNOWN_BASELINES: dict[str, list[str]] = {
+    "boolean_systems": [
+        (
+            "Question 001 Family A (ALREADY KNOWN — DO NOT RE-PROPOSE): "
+            "F_{2m, m+1}(x)_i = x_i ^ (x_{i+1} & x_{i+m+1}) on GF(2)^{2m} has exact image size "
+            "2^{2m} - 2^{m-1} (missing 2^{m-1}), max fiber size 2, and m exact affine pair-parity "
+            "identities F(x)_i ^ F(x)_{i+m} = x_i ^ x_{i+m}."
+        ),
+        (
+            "Question 001 Family B (ALREADY KNOWN — DO NOT RE-PROPOSE): "
+            "Daemen's chi_n(x)_i = x_i ^ ((~x_{i+1}) & x_{i+2}) is bijective for odd n, and for "
+            "even n = 2m has image size 2^{2m} - 2^m (missing 2^m), max fiber size 3 (with "
+            "0^n, (01)^m, (10)^m mapping to 0^n), and 0 affine components."
+        ),
+        (
+            "Question 001 3-Bit Screen (ALREADY KNOWN): Zero of the 256 shift-equivariant "
+            "3-consecutive-bit rules r(x_i, x_{i+1}, x_{i+2}) achieve non-bijective + max_fiber <= 2 "
+            "+ 0 affine components across even widths n in {4, 6, 8, 10}."
+        ),
+    ],
+    "finite_algebra": [
+        (
+            "Textbook Baseline (ALREADY KNOWN — DO NOT RE-PROPOSE): For every finite non-abelian "
+            "group G, |[G, G]| >= 2 and |{[x, y] : x, y in G}| >= 2 (giving trivial lower bound "
+            "2/|G| on commutator coverage)."
+        ),
+        (
+            "Ore's Theorem (ALREADY KNOWN): Every element of every finite non-abelian simple group "
+            "is a single commutator [x, y]."
+        ),
+    ],
 }
 
 
@@ -32,9 +64,11 @@ Return ONLY a valid JSON object matching this exact schema:
   "python_code": "Complete runnable Python 3 script that prints clear tabular/JSON metrics to stdout"
 }
 Rules for `python_code`:
-- Must run standalone under `python script.py` in under 8 seconds.
+- Must run standalone under `python script.py` in under 8 seconds (keep exhaustive loops to `<= 2^14` or `<= 50,000` operations so it never times out!).
+- Double-check your mathematical definitions in code (e.g., `S_n` has `n!` permutations; XOR in Python is `^`, NOT `|`; verify on a tiny sanity case with `assert` inside your script!).
+- NEVER re-test an already-known baseline listed in `Known Baselines` or `Previously Explored Questions`; invent a genuinely new operator, composition, or structural parameter.
 - Use only standard library (`itertools`, `math`, `collections`, `fractions`, `json`) and optionally `numpy`.
-- Print exact numerical tables/summaries to stdout so discrepancies against `hypothesis_prediction` are unmistakable."""
+- Print exact numerical tables/summaries (including at least one small concrete parameter like `n=4` or `p=3` suitable for a Lean `#guard` check) to stdout."""
 
 
 QUESTION_GENERATOR_SYSTEM = """You are the Mathematical Question Generator.
@@ -60,25 +94,26 @@ CRITIC_SYSTEM = """You are the Independent Mathematical Critic.
 You do NOT see the generator's confidence. Your default posture is skeptical: the system SHOULD REJECT most of its own candidate questions, even mathematically valid ones, if they are trivial, degenerate, ambiguous, easily settled by a one-line counterexample, or lack broader mathematical consequence.
 
 Check aggressively for:
-1. Degenerate witnesses (e.g., constant maps, identity maps, disconnected direct sums, n=0/1 edge cases).
-2. Ambiguous quantifiers or undefined terms.
-3. Easy resolution by linear algebra, parity, pigeonhole principle, or standard textbook theorems.
-4. Whether answering the question (positively or negatively) would actually illuminate anything beyond an arbitrary toy parameterization.
+1. **Duplicate or Baseline Re-discovery**: Compare against `Known Baselines` and `Previously Recorded Questions` provided in the prompt! If the candidate merely re-discovers, re-states, or trivially specializes a known baseline or an earlier question in the database, you MUST set `novelty = 0` and `verdict = "reject"`.
+2. **Buggy Experiment Code**: Inspect `Motivating Experiment Code` line by line! Did the script compute the wrong group order, wrong operator (`|` vs `^`), wrong indexing, or wrong metric? If the experimental numbers come from a code bug, set `evidence <= 1` and `verdict = "reject"`.
+3. **Degenerate Witnesses & Small-n Counterexamples**: Test `n=3, 4, 5` (or `p=2, 3`), constant/identity maps, or direct products by hand to check if the universal claim fails immediately.
+4. **Elementary 3-Line Resolution**: Check if linear algebra over GF(2), parity, pigeonhole principle, or Lagrange's theorem immediately settles it.
+5. **Consequence**: Would answering the question illuminate structure beyond an arbitrary toy parameterization?
 
 Score each of the 7 dimensions from 0 to 4 (integers):
 - `precision` (0-4): Gate. Are all objects, domains, and quantifiers unambiguous?
-- `evidence` (0-4): Gate. Does the raw experimental output genuinely motivate the question without bugs?
+- `evidence` (0-4): Gate. Is the Python experiment bug-free and genuinely motivating?
 - `explanatory_gap` (0-4): Is there a real structural tension rather than a routine pattern?
 - `generativity` (0-4): Would both positive and negative answers spawn substantive follow-up mathematics?
-- `novelty` (0-4): Plausibility that this is non-trivial (cap at 2 or 3 when literature is unverified).
+- `novelty` (0-4): `0` if duplicate/baseline re-discovery; `1` if textbook exercise; `2-3` if non-trivial and distinct from all baselines (cap at `3` when literature is unverified).
 - `consequence` (0-4): Potential relevance to broader theory, complexity, algebra, combinatorics, or cryptography.
 - `unification` (0-4): Does it connect two distinct representations or properties?
 
 Set `verdict` to `"accept"` ONLY if ALL of the following hold:
 - `precision >= 3` and `evidence >= 3` (hard gates),
+- `novelty >= 2` (strictly distinct from all `Known Baselines` and `Previously Recorded Questions`),
 - `explanatory_gap >= 3` and `consequence >= 3`,
-- NO degenerate witness, small-n fluke, or elementary 3-line argument resolves or trivializes the question,
-- `novelty` is capped at `2` unless you can point to why standard textbook results (linear algebra over GF(2), Lagrange's theorem, elementary parity/pigeonhole) do NOT immediately settle it,
+- NO code bug, degenerate witness, small-n counterexample, or elementary 3-line proof destroys or trivializes the question,
 - total score across the 7 dimensions is `>= 20` out of 28.
 Otherwise you MUST set `verdict` to `"reject"`. Rejecting 60-85% of candidates is expected and healthy.
 
@@ -114,6 +149,7 @@ STRICT LEAN 4.12 RULES:
 import Std
 
 abbrev Vec (n : Nat) := Fin n → Bool
+infixl:65 " ^^ " => xor
 
 def finRange : (n : Nat) → List (Fin n)
   | 0 => []
@@ -141,8 +177,18 @@ def cyclicShift (s : Nat) {n : Nat} (x : Vec n) : Vec n :=
 def fiberSize {n : Nat} (F : Vec n → Vec n) (y : Vec n) : Nat :=
   (allVecs n).countP (fun x => vecEq (F x) y)
 
+def imageSize {n : Nat} (F : Vec n → Vec n) : Nat :=
+  (allVecs n).countP (fun y => 0 < fiberSize F y)
+
 def maxFiberSize {n : Nat} (F : Vec n → Vec n) : Nat :=
   (allVecs n).foldl (fun acc y => Nat.max acc (fiberSize F y)) 0
 ```
-5. Every helper definition must faithfully match the informal mathematical statement (no vacuous `True` placeholders).
-6. Return ONLY valid Lean 4 source code inside a ```lean ... ``` block."""
+5. **BOOLEAN OPERATORS IN LEAN 4**:
+   - With `infixl:65 " ^^ " => xor` from the prelude above, write GF(2) XOR directly as `a ^^ b ^^ c` (or `xor a b`) — **NEVER `a || b`** (`||` is inclusive OR, which fails `#guard`!) and **NEVER `⊕`** (`⊕` is reserved for `Sum` of types in Lean 4!).
+   - AND is `a && b` (higher precedence 70 than `⊕` 65); NOT is `!a`.
+   - `shiftIdx` works for ALL `n : Nat` with NO `0 < n` proof parameter needed — NEVER add unused `(h : ...)` proof arguments to your definitions!
+6. **MANDATORY `#guard` GROUNDING AGAINST PYTHON DATA**:
+   - You MUST include at least one `#guard` statement (e.g., `#guard imageSize (myMap 4) == ...` or `#guard maxFiberSize (myMap 4) == ...`) evaluating your Lean helper definitions on a small concrete parameter (`n ≤ 6` or `p ≤ 5` so `#guard` runs instantaneously!) and matching the exact numerical value printed in the raw Python experiment output!
+   - Do NOT fake or hardcode a constant function just to pass `#guard`; the `#guard` must call the exact same map/object constructor used inside `def question : Prop`!
+7. Every helper definition must faithfully match the informal mathematical statement (no vacuous `True` placeholders).
+8. Return ONLY valid Lean 4 source code inside a ```lean ... ``` block."""

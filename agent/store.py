@@ -246,11 +246,11 @@ class KnowledgeStore:
             (source_type, source_id, relation, target_type, target_id, note, utc_now()),
         )
 
-    def recent_context_summary(self, domain: str, limit: int = 5) -> str:
+    def recent_context_summary(self, domain: str, limit: int = 8) -> str:
         """Summarize recent questions (including rejected ones) to avoid duplicates."""
         rows = self.conn.execute(
             """
-            SELECT q.id, q.title, q.status, r.verdict, r.total_score, r.critique
+            SELECT q.id, q.title, q.statement, q.status, r.verdict, r.total_score, r.critique
               FROM questions q
               LEFT JOIN reviews r ON r.question_id = q.id
              WHERE q.domain = ?
@@ -263,8 +263,10 @@ class KnowledgeStore:
             return "No prior questions recorded in this domain yet."
         lines = []
         for row in rows:
+            stmt_preview = (row["statement"] or "").replace("\n", " ")[:220]
+            crit_preview = (row["critique"] or "").replace("\n", " ")[:160]
             lines.append(
                 f"- Q#{row['id']} [{row['status']} / score={row['total_score']}]: "
-                f"{row['title']} — Critic note: {(row['critique'] or '')[:180]}"
+                f"{row['title']} | Statement: {stmt_preview} | Critic: {crit_preview}"
             )
         return "\n".join(lines)

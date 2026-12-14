@@ -19,6 +19,7 @@ from agent.prompts import (
     DOMAINS,
     EXPLORER_SYSTEM,
     FORMALIZER_SYSTEM,
+    KNOWN_BASELINES,
     QUESTION_GENERATOR_SYSTEM,
 )
 from agent.store import KnowledgeStore
@@ -28,16 +29,22 @@ from agent.tools import check_lean_formalization, find_lean_executable, run_pyth
 def formalize_with_repair(
     client: LocalLLMClient,
     question_payload: dict,
+    py_code: str,
+    observed_stdout: str,
     lean_bin: str | None,
     max_attempts: int = 3,
 ) -> tuple[str, bool, str, int]:
-    """Translate candidate question into Lean 4 and iterate up to `max_attempts` on compiler errors."""
+    """Translate candidate question into Lean 4 (with mandatory `#guard` grounding) and repair on compiler errors."""
     prompt = (
         f"Formalize the following candidate mathematical question in Lean 4.12 (`import Std` only).\n\n"
         f"Title: {question_payload['title']}\n"
         f"Assumptions:\n"
         + "\n".join(f"- {a}" for a in question_payload.get("assumptions", []))
-        + f"\n\nQuestion statement:\n{question_payload['statement']}\n"
+        + f"\n\nQuestion statement:\n{question_payload['statement']}\n\n"
+        f"Motivating Python experiment code (your Lean definitions MUST match these exact operations, e.g. `^` -> `xor`, NOT `||`):\n"
+        f"```python\n{py_code[:2000]}\n```\n\n"
+        f"Raw Python experiment output (include at least one fast `#guard` on a small case like n<=6 or p<=5 matching an exact number below):\n"
+        f"```\n{observed_stdout[:2000]}\n```\n"
     )
     last_code = ""
     last_output = ""
@@ -58,9 +65,12 @@ def formalize_with_repair(
             f"Your previous Lean 4 formalization failed verification (attempt {attempt}/{max_attempts}).\n\n"
             f"Previous Lean code:\n```lean\n{last_code}\n```\n\n"
             f"Lean 4 compiler / policy diagnostics:\n```\n{last_output}\n```\n\n"
+            f"Raw Python output to match in `#guard` (use a small parameter n<=6 so `#guard` finishes instantly):\n"
+            f"```\n{observed_stdout[:1500]}\n```\n\n"
             f"Fix all errors while staying completely faithful to the question:\n"
             f"{question_payload['statement']}\n"
-            f"Remember: `import Std` only, NO Mathlib, NO `sorry` or `axiom`, and define `def question : Prop := ...`."
+            f"Remember: `import Std` only, NO Mathlib, NO `sorry` or `axiom`, use `xor` (NOT `||`) for GF(2) addition, "
+            f"include at least one `#guard` matching the Python data, and define `def question : Prop := ...`."
         )
     return last_code, False, last_output, max_attempts
 
@@ -75,15 +85,24 @@ def run_iteration(
     formalize_all: bool = False,
 ) -> dict:
     """Execute one full Predict -> Observe -> Question -> Independent Critique -> Lean 4 cycle."""
-    recent_summary = store.recent_context_summary(domain_key, limit=6)
+    recent_summary = store.recent_context_summary(domain_key, limit=8)
+    baselines_list = KNOWN_BASELINES.get(domain_key, [])
+    baselines_text = (
+        "\n".join(f"- {b}" for b in baselines_list)
+        if baselines_list
+        else "None pre-seeded."
+    )
     print(f"\n=== Iteration {iteration} | Domain: {domain_key} ===")
 
     # 1 & 2. Explore + commit falsifiable prediction BEFORE running code.
     explorer_user = (
         f"Domain:\n{domain_desc}\n\n"
+        f"Known Baselines (ALREADY KNOWN — do NOT re-test or re-propose these!):\n"
+        f"{baselines_text}\n\n"
         f"Previously explored questions in this domain (avoid duplicates or already-rejected dead ends):\n"
         f"{recent_summary}\n\n"
-        f"Propose one new computational experiment and commit your falsifiable prediction BEFORE execution."
+        f"Propose one new computational experiment on a genuinely distinct mathematical family and commit "
+        f"your falsifiable prediction BEFORE execution."
     )
     exp_resp = client.chat(
         EXPLORER_SYSTEM,
@@ -166,8 +185,17 @@ def run_iteration(
     )
     print(f"[Candidate Q#{q_id}] {q_spec['title']}")
 
-    # 6. Independent Critic (fresh session, strictly blind to generator confidence).
+    # 6. Independent Critic (fresh session, strictly blind to generator confidence,
+    #    WITH full visibility of known baselines & prior questions to reject duplicates).
+    prior_before_current = "\n".join(
+        line for line in recent_summary.splitlines() if not line.startswith(f"- Q#{q_id} ")
+    ) or "None yet."
     critic_user = (
+        f"Domain: {domain_key}\n\n"
+        f"Known Baselines (REJECT with novelty=0 if the candidate re-discovers or trivially restates any of these):\n"
+        f"{baselines_text}\n\n"
+        f"Previously Recorded Questions in Database (REJECT with novelty=0 if duplicate/near-duplicate):\n"
+        f"{prior_before_current}\n\n"
         f"Candidate Question Title: {q_spec['title']}\n\n"
         f"Assumptions:\n"
         + "\n".join(f"- {a}" for a in q_spec.get("assumptions", []))
@@ -175,7 +203,7 @@ def run_iteration(
         f"Claimed Explanatory Gap:\n{q_spec.get('explanatory_gap', '')}\n\n"
         f"Motivating Experiment Code:\n```python\n{py_code}\n```\n\n"
         f"Raw Experiment Output:\n```\n{obs.stdout[:4000]}\n```\n\n"
-        f"Perform your independent triviality/counterexample check and score all 7 rubric dimensions."
+        f"Perform your independent duplicate/code-bug/triviality/counterexample check and score all 7 rubric dimensions."
     )
     crit_resp = client.chat(CRITIC_SYSTEM, critic_user, temperature=0.2, max_tokens=2048)
     print(
@@ -186,6 +214,7 @@ def run_iteration(
     scores = crit_spec.get("scores") or {}
     precision = int(scores.get("precision", 0))
     evidence = int(scores.get("evidence", 0))
+    novelty = int(scores.get("novelty", 0))
     consequence = int(scores.get("consequence", 0))
     gap = int(scores.get("explanatory_gap", 0))
     total_score = sum(max(0, min(4, int(scores.get(k, 0)))) for k in (
@@ -198,6 +227,7 @@ def run_iteration(
         raw_verdict == "accept"
         and precision >= 3
         and evidence >= 3
+        and novelty >= 2
         and consequence >= 3
         and gap >= 3
         and total_score >= 20
@@ -217,7 +247,12 @@ def run_iteration(
     compiled_ok = False
     if accepted or formalize_all:
         lean_code, compiled_ok, compiler_out, attempts = formalize_with_repair(
-            client, q_spec, lean_bin=lean_bin, max_attempts=3
+            client,
+            q_spec,
+            py_code=py_code,
+            observed_stdout=obs.stdout,
+            lean_bin=lean_bin,
+            max_attempts=3,
         )
         store.add_formalization(q_id, lean_code, compiled_ok, compiler_out, attempts)
         print(f"[Lean 4 Q#{q_id}] compiled_ok={compiled_ok} (attempts={attempts})")

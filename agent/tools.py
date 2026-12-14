@@ -106,6 +106,14 @@ def check_lean_formalization(
             ok=False,
             output="Policy violation: file must declare `def question : Prop := ...`.",
         )
+    if not re.search(r"(?m)^\s*#guard\b", stripped):
+        return LeanCheckResult(
+            ok=False,
+            output=(
+                "Policy violation: file must include at least one `#guard` statement verifying "
+                "your formal definitions against a small concrete value from the Python experiment output."
+            ),
+        )
 
     resolved_lean = find_lean_executable(lean_bin)
     if not resolved_lean:
