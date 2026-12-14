@@ -11,6 +11,7 @@ Finding a valid or previously unstated mathematical relationship is much easier 
 | [001](questions/001/README.md) | Boolean maps | Near-bijectivity without affine components | [Question.lean](questions/001/Question.lean) | `open-status-unconfirmed` |
 | [002](questions/002/README.md) | Boolean dynamics | Scaling limit of image decay under repeated updates | [Question.lean](questions/002/Question.lean) | `open-status-unconfirmed` |
 | [003](questions/003/README.md) | Boolean maps | Sub-exponential image-deficit barrier in affine-free bounded-collision maps | [Question.lean](questions/003/Question.lean) | `open-status-unconfirmed` |
+| [004](questions/004/README.md) | Quantum / Harmonic analysis | Computational limits of quantum topological observability | [Question.lean](questions/004/Question.lean) | `open-status-unconfirmed` |
 
 ## Layout & verification
 
