@@ -1,0 +1,187 @@
+{
+  "question_id": "005",
+  "title": "Bounded-attractor collapse primes in polynomial dynamics over F_p",
+  "polynomial": "f(x) = x^3 + x^2 + x + 1",
+  "environment": {
+    "python_version": "3.10.11",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "elapsed_seconds": 41.385
+  },
+  "sweep": {
+    "max_p": 60000,
+    "odd_primes_swept": 6056,
+    "flajolet_odlyzko_sqrt_pi_over_2": 1.253314,
+    "observed_mean_periodic_over_sqrt_p": 1.252498,
+    "observed_mean_max_cycle_over_sqrt_p": 0.786512,
+    "mertens_expected_collapse_sum_1_over_p": 2.1601,
+    "total_collapse_primes": [
+      {
+        "p": 3,
+        "periodic_count": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 2
+      },
+      {
+        "p": 61,
+        "periodic_count": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 14
+      },
+      {
+        "p": 1301,
+        "periodic_count": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 91
+      }
+    ],
+    "max_cycle_le_2_primes": [
+      {
+        "p": 3,
+        "periodic_count": 1,
+        "max_cycle_length": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 2
+      },
+      {
+        "p": 7,
+        "periodic_count": 2,
+        "max_cycle_length": 2,
+        "cycles": [
+          2
+        ],
+        "tree_height": 3
+      },
+      {
+        "p": 61,
+        "periodic_count": 1,
+        "max_cycle_length": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 14
+      },
+      {
+        "p": 137,
+        "periodic_count": 5,
+        "max_cycle_length": 2,
+        "cycles": [
+          2,
+          2,
+          1
+        ],
+        "tree_height": 14
+      },
+      {
+        "p": 271,
+        "periodic_count": 3,
+        "max_cycle_length": 2,
+        "cycles": [
+          2,
+          1
+        ],
+        "tree_height": 27
+      },
+      {
+        "p": 1301,
+        "periodic_count": 1,
+        "max_cycle_length": 1,
+        "cycles": [
+          1
+        ],
+        "tree_height": 91
+      },
+      {
+        "p": 1879,
+        "periodic_count": 5,
+        "max_cycle_length": 2,
+        "cycles": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "tree_height": 85
+      },
+      {
+        "p": 17959,
+        "periodic_count": 4,
+        "max_cycle_length": 2,
+        "cycles": [
+          2,
+          2
+        ],
+        "tree_height": 312
+      },
+      {
+        "p": 33073,
+        "periodic_count": 7,
+        "max_cycle_length": 2,
+        "cycles": [
+          2,
+          2,
+          2,
+          1
+        ],
+        "tree_height": 396
+      }
+    ],
+    "checkpoint_progression": [
+      {
+        "max_p_checkpoint": 1000,
+        "odd_primes_count": 167,
+        "mean_periodic_over_sqrt_p": 1.25439,
+        "mean_max_cycle_over_sqrt_p": 0.84034,
+        "mertens_sum_1_over_p": 1.6981,
+        "observed_total_collapse_count": 2
+      },
+      {
+        "max_p_checkpoint": 5000,
+        "odd_primes_count": 668,
+        "mean_periodic_over_sqrt_p": 1.26634,
+        "mean_max_cycle_over_sqrt_p": 0.80798,
+        "mertens_sum_1_over_p": 1.9052,
+        "observed_total_collapse_count": 3
+      },
+      {
+        "max_p_checkpoint": 10000,
+        "odd_primes_count": 1228,
+        "mean_periodic_over_sqrt_p": 1.26464,
+        "mean_max_cycle_over_sqrt_p": 0.79441,
+        "mertens_sum_1_over_p": 1.9831,
+        "observed_total_collapse_count": 3
+      },
+      {
+        "max_p_checkpoint": 20000,
+        "odd_primes_count": 2261,
+        "mean_periodic_over_sqrt_p": 1.25338,
+        "mean_max_cycle_over_sqrt_p": 0.78974,
+        "mertens_sum_1_over_p": 2.0549,
+        "observed_total_collapse_count": 3
+      },
+      {
+        "max_p_checkpoint": 40000,
+        "odd_primes_count": 4202,
+        "mean_periodic_over_sqrt_p": 1.24973,
+        "mean_max_cycle_over_sqrt_p": 0.7873,
+        "mertens_sum_1_over_p": 2.1225,
+        "observed_total_collapse_count": 3
+      },
+      {
+        "max_p_checkpoint": 60000,
+        "odd_primes_count": 6056,
+        "mean_periodic_over_sqrt_p": 1.2525,
+        "mean_max_cycle_over_sqrt_p": 0.78651,
+        "mertens_sum_1_over_p": 2.1601,
+        "observed_total_collapse_count": 3
+      }
+    ]
+  }
+}

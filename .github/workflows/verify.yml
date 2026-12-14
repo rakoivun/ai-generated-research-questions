@@ -26,6 +26,7 @@ jobs:
           python questions/002/experiments.py --max-n 16 --verify-only
           python questions/003/experiments.py --verify-only
           python questions/004/experiments.py --verify-only
+          python questions/005/experiments.py --max-p 20000 --verify-only
 
       - name: Compile and cross-check Question 002 C++ functional-graph decay solver
         run: |

@@ -122,7 +122,14 @@ KNOWN_BASELINES: dict[str, list[str]] = {
         (
             "Classical F_p[x] Results (ALREADY KNOWN — DO NOT RE-PROPOSE): Number of monic irreducibles "
             "of degree d over F_p is (1/d) sum_{k|d} mu(d/k) p^k; x^d permutes F_p iff gcd(d, p-1) = 1; "
-            "Dickson polynomial permutation criterion; Weil curve point-count bound."
+            "Dickson polynomial permutation criterion; Weil curve point-count bound; Niederreiter-Robinson "
+            "permutation binomials x^{(p+1)/2} + a x."
+        ),
+        (
+            "Question 005 Bounded-Attractor Collapse Primes (ALREADY KNOWN — DO NOT RE-PROPOSE): "
+            "For f(x) = x^3 + x^2 + x + 1 mod p, bulk |Per(f, F_p)| / sqrt(p) -> sqrt(pi/2) while "
+            "total-collapse primes |Per(f, F_p)| = 1 (p = 3, 61, 1301) match Mertens' divergent sum "
+            "sum 1/p ~ log log X; published as Question 005."
         ),
     ],
     "enumerative_combinatorics_permutations": [
