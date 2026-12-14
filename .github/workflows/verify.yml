@@ -20,13 +20,23 @@ jobs:
       - name: Install NumPy
         run: pip install numpy
 
-      - name: Run reproducible mathematical experiments
-        run: python questions/001/experiments.py --max-n 18 --verify-only
+      - name: Run Python verification for all questions
+        run: |
+          python questions/001/experiments.py --max-n 18 --verify-only
+          python questions/002/experiments.py --max-n 16 --verify-only
+          python questions/003/experiments.py --verify-only
+
+      - name: Compile and cross-check Question 002 C++ functional-graph decay solver
+        run: |
+          cd questions/002
+          g++ -O3 -std=c++17 boolean_decay.cpp -o boolean_decay
+          python verify.py ./boolean_decay
 
       - name: Check agent package syntax and CLI
         run: |
           python -m py_compile agent/*.py
           python -m agent.discover --help
+          python -m agent.report --help
 
       - name: Check Lean files contain no sorry or axiom declarations
         run: |
@@ -34,19 +44,28 @@ jobs:
           import pathlib, re, sys
           comment_re = re.compile(r'/\-.*?\-/|--[^\n]*', re.DOTALL)
           forbidden_re = re.compile(r'\b(sorry|axiom|admit|unsafe|implemented_by)\b')
-          for path in pathlib.Path('questions').rglob('*.lean'):
+          files = sorted(pathlib.Path('questions').rglob('*.lean'))
+          assert files, 'No Lean files found under questions/'
+          for path in files:
               stripped = comment_re.sub(' ', path.read_text(encoding='utf-8'))
               m = forbidden_re.search(stripped)
               if m:
                   print(f'Forbidden keyword {m.group(1)} in {path}', file=sys.stderr)
                   sys.exit(1)
-          print('No forbidden Lean keywords found.')
+          print(f'Verified {len(files)} Lean file(s) contain no forbidden keywords.')
           "
 
-      - name: Install Lean 4 toolchain and build with Lake
+      - name: Install Lean 4 toolchain
         uses: leanprover/lean-action@v1
         with:
           auto-config: false
-          build-args: --wfail
+          build: false
           test: false
           lint: false
+
+      - name: Type-check every Question.lean with warnings as errors
+        run: |
+          for f in questions/*/Question.lean; do
+            echo "Checking $f ..."
+            lake env lean -DwarningAsError=true "$f"
+          done

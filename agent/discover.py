@@ -22,6 +22,7 @@ from agent.prompts import (
     KNOWN_BASELINES,
     QUESTION_GENERATOR_SYSTEM,
 )
+from agent.report import build_report
 from agent.store import KnowledgeStore
 from agent.tools import check_lean_formalization, find_lean_executable, run_python_experiment
 
@@ -281,7 +282,7 @@ def main() -> None:
     parser.add_argument(
         "--domains",
         nargs="+",
-        default=["boolean_systems", "finite_algebra"],
+        default=["boolean_systems", "finite_algebra", "additive_combinatorics"],
         help=f"Domain keys ({', '.join(DOMAINS)}) or custom domain descriptions.",
     )
     parser.add_argument(
@@ -325,6 +326,12 @@ def main() -> None:
         type=Path,
         default=Path("agent/state/discovery.db"),
         help="Path to persistent SQLite knowledge graph.",
+    )
+    parser.add_argument(
+        "--report-out",
+        type=Path,
+        default=Path("agent/runs/latest_report.md"),
+        help="Markdown report path updated live after every completed iteration.",
     )
     parser.add_argument(
         "--lean-bin",
@@ -379,6 +386,27 @@ def main() -> None:
                 print(f"[Iteration {i} error] {exc}")
                 res = {"iteration": i, "domain": d_key, "status": "iteration_error", "error": str(exc)}
             summary.append(res)
+            if args.report_out:
+                args.report_out.parent.mkdir(parents=True, exist_ok=True)
+                live_md = build_report(args.db)
+                tmp_path = args.report_out.with_suffix(".md.tmp")
+                tmp_path.write_text(live_md + "\n", encoding="utf-8")
+                tmp_path.replace(args.report_out)
+                summary_path = args.report_out.with_name("latest_summary.json")
+                summary_path.write_text(
+                    json.dumps(
+                        {
+                            "completed_iterations": i,
+                            "target_iterations": args.iterations,
+                            "results": summary,
+                        },
+                        indent=2,
+                        ensure_ascii=False,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+                print(f"[Live report updated] {args.report_out} ({i}/{args.iterations})")
     finally:
         store.close()
         if llama_proc is not None:

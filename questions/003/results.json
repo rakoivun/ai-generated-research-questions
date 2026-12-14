@@ -1,0 +1,835 @@
+{
+  "question_id": "003",
+  "title": "Sub-exponential image-deficit barrier in affine-free bounded-collision Boolean maps",
+  "environment": {
+    "python_version": "3.10.11",
+    "numpy_version": "2.2.6",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "elapsed_seconds": 5.53
+  },
+  "chi_k_hierarchy": [
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 3,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 4,
+      "divisible_by_k": true,
+      "missing_outputs_far": 4,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 4,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 5,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 6,
+      "divisible_by_k": true,
+      "missing_outputs_far": 8,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 8,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 7,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 8,
+      "divisible_by_k": true,
+      "missing_outputs_far": 16,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 16,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 9,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 10,
+      "divisible_by_k": true,
+      "missing_outputs_far": 32,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 32,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 11,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 12,
+      "divisible_by_k": true,
+      "missing_outputs_far": 64,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 64,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 13,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 14,
+      "divisible_by_k": true,
+      "missing_outputs_far": 128,
+      "max_preimages_far": 3,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 128,
+      "max_preimages_adj": 3,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 15,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 16,
+      "divisible_by_k": true,
+      "missing_outputs_far": 256,
+      "max_preimages_far": 3,
+      "affine_components_far": null,
+      "missing_outputs_adj": 256,
+      "max_preimages_adj": 3,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 17,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 2,
+      "support_r": 3,
+      "n": 18,
+      "divisible_by_k": true,
+      "missing_outputs_far": 512,
+      "max_preimages_far": 3,
+      "affine_components_far": null,
+      "missing_outputs_adj": 512,
+      "max_preimages_adj": 3,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 4,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 5,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 6,
+      "divisible_by_k": true,
+      "missing_outputs_far": 6,
+      "max_preimages_far": 4,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 6,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 7,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 8,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 9,
+      "divisible_by_k": true,
+      "missing_outputs_far": 12,
+      "max_preimages_far": 4,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 12,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 10,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 11,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 12,
+      "divisible_by_k": true,
+      "missing_outputs_far": 24,
+      "max_preimages_far": 4,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 24,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 13,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 14,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 15,
+      "divisible_by_k": true,
+      "missing_outputs_far": 48,
+      "max_preimages_far": 4,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 48,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 16,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 17,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 3,
+      "support_r": 4,
+      "n": 18,
+      "divisible_by_k": true,
+      "missing_outputs_far": 96,
+      "max_preimages_far": 4,
+      "affine_components_far": null,
+      "missing_outputs_adj": 96,
+      "max_preimages_adj": 2,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 5,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 6,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 7,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 8,
+      "divisible_by_k": true,
+      "missing_outputs_far": 8,
+      "max_preimages_far": 5,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 8,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 9,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 10,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 11,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 12,
+      "divisible_by_k": true,
+      "missing_outputs_far": 16,
+      "max_preimages_far": 5,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 16,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 13,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 14,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 15,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 16,
+      "divisible_by_k": true,
+      "missing_outputs_far": 32,
+      "max_preimages_far": 5,
+      "affine_components_far": null,
+      "missing_outputs_adj": 32,
+      "max_preimages_adj": 2,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 17,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 4,
+      "support_r": 5,
+      "n": 18,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 6,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 7,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 8,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 9,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 10,
+      "divisible_by_k": true,
+      "missing_outputs_far": 10,
+      "max_preimages_far": 6,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 10,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 11,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 12,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 13,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 14,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 15,
+      "divisible_by_k": true,
+      "missing_outputs_far": 20,
+      "max_preimages_far": 6,
+      "affine_components_far": 0,
+      "missing_outputs_adj": 20,
+      "max_preimages_adj": 2,
+      "affine_components_adj": 0
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 16,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 17,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    },
+    {
+      "k": 5,
+      "support_r": 6,
+      "n": 18,
+      "divisible_by_k": false,
+      "missing_outputs_far": 0,
+      "max_preimages_far": 1,
+      "affine_components_far": null,
+      "missing_outputs_adj": 0,
+      "max_preimages_adj": 1,
+      "affine_components_adj": null
+    }
+  ],
+  "four_bit_minimum_deficit_screen": [
+    {
+      "n": 9,
+      "total_4bit_rules": 65536,
+      "bijective_rules": 44,
+      "rules_with_0_lt_missing_le_32": 24,
+      "min_nonzero_missing_le_32": 12,
+      "attaining_examples": [
+        {
+          "rule": 2295,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        },
+        {
+          "rule": 4335,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        },
+        {
+          "rule": 21849,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        },
+        {
+          "rule": 25941,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        },
+        {
+          "rule": 39594,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        },
+        {
+          "rule": 43686,
+          "missing_outputs": 12,
+          "max_preimages": 2
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "total_4bit_rules": 65536,
+      "bijective_rules": 40,
+      "rules_with_0_lt_missing_le_32": 24,
+      "min_nonzero_missing_le_32": 32,
+      "attaining_examples": [
+        {
+          "rule": 3315,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        },
+        {
+          "rule": 3885,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        },
+        {
+          "rule": 11565,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        },
+        {
+          "rule": 12495,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        },
+        {
+          "rule": 13203,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        },
+        {
+          "rule": 13251,
+          "missing_outputs": 32,
+          "max_preimages": 3
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "total_4bit_rules": 65536,
+      "bijective_rules": 64,
+      "rules_with_0_lt_missing_le_32": 0,
+      "min_nonzero_missing_le_32": null,
+      "attaining_examples": []
+    },
+    {
+      "n": 12,
+      "total_4bit_rules": 65536,
+      "bijective_rules": 20,
+      "rules_with_0_lt_missing_le_32": 16,
+      "min_nonzero_missing_le_32": 24,
+      "attaining_examples": [
+        {
+          "rule": 2295,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        },
+        {
+          "rule": 4335,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        },
+        {
+          "rule": 21849,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        },
+        {
+          "rule": 25941,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        },
+        {
+          "rule": 39594,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        },
+        {
+          "rule": 43686,
+          "missing_outputs": 24,
+          "max_preimages": 2
+        }
+      ]
+    }
+  ]
+}

@@ -14,3 +14,8 @@ agent/state/*.db-journal
 agent/state/*.db-wal
 agent/runs/
 .env
+
+# Compiled C++ experiment binaries & local scratch CSVs
+questions/002/boolean_decay
+questions/002/boolean_decay.exe
+questions/002/reproduced*.csv

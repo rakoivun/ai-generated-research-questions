@@ -9,12 +9,14 @@ Finding a valid or previously unstated mathematical relationship is much easier 
 | ID | Domain | Title | Lean 4 | Status |
 | --- | --- | --- | :---: | --- |
 | [001](questions/001/README.md) | Boolean maps | Near-bijectivity without affine components | [Question.lean](questions/001/Question.lean) | `open-status-unconfirmed` |
+| [002](questions/002/README.md) | Boolean dynamics | Scaling limit of image decay under repeated updates | [Question.lean](questions/002/Question.lean) | `open-status-unconfirmed` |
+| [003](questions/003/README.md) | Boolean maps | Sub-exponential image-deficit barrier in affine-free bounded-collision maps | [Question.lean](questions/003/Question.lean) | `open-status-unconfirmed` |
 
 ## Layout & verification
 
-Each entry lives in `questions/<id>/` (`README.md`, `Question.lean`, `experiments.py`, `results.json`, `references.md`, `significance.md`). The autonomous discovery pipeline and agent contract live in [`agent/`](agent/CONTRACT.md).
+Each entry lives in `questions/<id>/` (`README.md`, `Question.lean`, reproducible experiments/data, `references.md`, `significance.md`). The autonomous discovery pipeline and agent contract live in [`agent/`](agent/CONTRACT.md).
 
 ```sh
-lake build --wfail
-python questions/001/experiments.py --max-n 18 --verify-only
+for f in questions/*/Question.lean; do lake env lean -DwarningAsError=true "$f"; done
+for s in questions/*/experiments.py; do python "$s" --verify-only; done
 ```

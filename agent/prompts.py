@@ -12,10 +12,14 @@ DOMAINS: dict[str, str] = {
     ),
     "finite_algebra": (
         "Finite algebraic and combinatorial structures: finite non-abelian groups, matrix rings "
-        "M_2(F_p) or upper-triangular/Heisenberg groups over F_p, Cayley graph diameter/girth, "
-        "word maps (x, y) -> x^a y^b or [x, y]^k (measuring exact fiber uniformity and image "
-        "density across primes p), nilpotency/idempotent counts, and sum-product or "
-        "representation-theoretic obstructions."
+        "M_2(F_p), semidirect products, word maps w(x, y) = x^a y^b or higher Engel words [x, y, y] "
+        "(measuring exact fiber uniformity, fixed points, and image ratios across primes p), "
+        "nilpotency/idempotent spectra, and representation-theoretic obstructions."
+    ),
+    "additive_combinatorics": (
+        "Finite additive and extremal combinatorics over Z/nZ and F_p^d: Sidon sets, sum-free sets, "
+        "restricted sumsets A +^hat A, additive energy E(A), zero-sum thresholds, and Cayley graph "
+        "clique/independence/diameter trade-offs."
     ),
 }
 
@@ -30,24 +34,46 @@ KNOWN_BASELINES: dict[str, list[str]] = {
         (
             "Question 001 Family B (ALREADY KNOWN — DO NOT RE-PROPOSE): "
             "Daemen's chi_n(x)_i = x_i ^ ((~x_{i+1}) & x_{i+2}) is bijective for odd n, and for "
-            "even n = 2m has image size 2^{2m} - 2^m (missing 2^m), max fiber size 3 (with "
-            "0^n, (01)^m, (10)^m mapping to 0^n), and 0 affine components."
+            "even n = 2m has image size 2^{2m} - 2^m (missing 2^m), max fiber size 3, and 0 affine components."
         ),
         (
-            "Question 001 3-Bit Screen (ALREADY KNOWN): Zero of the 256 shift-equivariant "
-            "3-consecutive-bit rules r(x_i, x_{i+1}, x_{i+2}) achieve non-bijective + max_fiber <= 2 "
-            "+ 0 affine components across even widths n in {4, 6, 8, 10}."
+            "Question 002 Scaling Limit (ALREADY KNOWN — DO NOT RE-PROPOSE): "
+            "For F_n(x)_i = x_i ^ (x_{i+1} & x_{i+2}) (ECA Rule 120) at even n >= 4, the rescaled "
+            "iterated image survival fraction S_n(floor(tau / eps_n)) -> 1 / (1 + tau) is already "
+            "published as Question 002."
+        ),
+        (
+            "Question 003 Generalized chi^{(k)} & 4-Bit Screen (ALREADY KNOWN — DO NOT RE-PROPOSE): "
+            "Both chi^{(k)}_far(x)_i = x_i ^ (x_{i+1} & ... & ~x_{i+k}) and "
+            "chi^{(k)}_adj(x)_i = x_i ^ (~x_{i+1} & x_{i+2} & ... & x_{i+k}) are bijective iff k does not "
+            "divide n, and for n = k*m have k*2^{m-1} missing outputs and 0 affine components "
+            "(with max_fiber = k+1 for far and max_fiber = 2 for adj when k >= 3). Sub-exponential "
+            "missing-output barrier is already published as Question 003."
         ),
     ],
     "finite_algebra": [
         (
             "Textbook Baseline (ALREADY KNOWN — DO NOT RE-PROPOSE): For every finite non-abelian "
-            "group G, |[G, G]| >= 2 and |{[x, y] : x, y in G}| >= 2 (giving trivial lower bound "
-            "2/|G| on commutator coverage)."
+            "group G, |[G, G]| >= 2 and |{[x, y] : x, y in G}| >= 2."
         ),
         (
             "Ore's Theorem (ALREADY KNOWN): Every element of every finite non-abelian simple group "
             "is a single commutator [x, y]."
+        ),
+        (
+            "Bier & Sosnovskiy Theorem (ALREADY KNOWN — DO NOT RE-PROPOSE): In the unitriangular "
+            "matrix group UT(n, F_p) (including the 3x3 Heisenberg group where |[G,G]| = |Z(G)| = p) "
+            "and triangular group T(n, F_p), every element of the derived subgroup [G, G] "
+            "(of size p^{(n-1)(n-2)/2} in UT(n, F_p)) is a single commutator [x, y] (commutator width = 1)."
+        ),
+    ],
+    "additive_combinatorics": [
+        (
+            "Cauchy-Davenport Theorem (ALREADY KNOWN — DO NOT RE-PROPOSE): For nonempty A, B in Z/pZ "
+            "(p prime), |A + B| >= min(p, |A| + |B| - 1)."
+        ),
+        (
+            "Singer / Bose Sidon Bound (ALREADY KNOWN): Max Sidon set in Z/nZ has size (1 + o(1)) sqrt(n)."
         ),
     ],
 }
