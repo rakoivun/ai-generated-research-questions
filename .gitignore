@@ -1,0 +1,16 @@
+# Lean / Lake build outputs
+.lake/
+build/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local discovery agent runtime state & logs (keep committed schema/prompts only)
+agent/state/*.db
+agent/state/*.db-journal
+agent/state/*.db-wal
+agent/runs/
+.env

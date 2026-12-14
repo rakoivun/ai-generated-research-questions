@@ -1,0 +1,8 @@
+name = "ai-generated-research-questions"
+version = "0.1.0"
+defaultTargets = ["Question001"]
+
+[[lean_lib]]
+name = "Question001"
+srcDir = "questions/001"
+roots = ["Question"]
