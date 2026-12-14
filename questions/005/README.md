@@ -29,10 +29,10 @@ In a uniform random mapping on $p$ elements, the expected number of periodic poi
 
 | Prime cutoff $X$ | Odd primes $\le X$ | Mean $|\operatorname{Per}(f,\mathbb{F}_p)| / \sqrt{p}$ | Mean $L_{\max}(p) / \sqrt{p}$ | Mertens sum $\sum_{3 \le p \le X} \frac{1}{p}$ | Observed $|\operatorname{Per}| = 1$ primes |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| $1{,}000$ | $167$ | $1.23370$ | $0.81800$ | $1.6820$ | $2$ ($p = 3, 61$) |
-| $10{,}000$ | $1{,}228$ | $1.26430$ | $0.79092$ | $1.9999$ | $3$ ($p = 3, 61, 1301$) |
-| $20{,}000$ | $2{,}261$ | $1.25120$ | $0.78885$ | $2.0837$ | $3$ ($p = 3, 61, 1301$) |
-| $60{,}000$ | $6{,}056$ | **$1.25250$** | **$0.78484$** | **$2.2016$** | **$3$ ($p = 3, 61, 1301$)** |
+| $1{,}000$ | $167$ | $1.25439$ | $0.84034$ | $1.6981$ | $2$ ($p = 3, 61$) |
+| $10{,}000$ | $1{,}228$ | $1.26464$ | $0.79441$ | $1.9831$ | $3$ ($p = 3, 61, 1301$) |
+| $20{,}000$ | $2{,}261$ | $1.25338$ | $0.78974$ | $2.0549$ | $3$ ($p = 3, 61, 1301$) |
+| $60{,}000$ | $6{,}056$ | **$1.25250$** | **$0.78651$** | **$2.1601$** | **$3$ ($p = 3, 61, 1301$)** |
 
 ### Sparse total-collapse and bounded-cycle primes (Mertens divergence)
 In a uniform random mapping $g : [p] \to [p]$, Cayley's tree formula gives $p^{p-1}$ single-fixed-point spanning trees out of $p^p$ maps—probability **$\frac{1}{p}$** (and probability $\asymp \frac{C}{p}$ for $|\operatorname{Per}| \le C$). Because Mertens' harmonic prime sum **diverges**:
