@@ -26,7 +26,7 @@ $$
 
 Combining the full functional-graph peeling sweep ([experiments.py](experiments.py), [results.json](results.json)) with the multi-threaded two-stage exact Brent + full-field C++ scanner ([collapse_scan.cpp](collapse_scan.cpp)) across all $5{,}761{,}454$ odd primes $p \le 100{,}000{,}000$ reveals both four-digit bulk agreement with Flajolet–Odlyzko's random-mapping constant $\sqrt{\pi/2} \approx 1.25331$ and **four exact total-collapse primes** following Mertens' doubly-logarithmic sum $\sum_{3 \le p \le X} \frac{1}{p} \sim \ln \ln X$:
 
-| Prime cutoff $X$ | Odd primes $\le X$ | Mean $|\operatorname{Per}(f,\mathbb{F}_p)| / \sqrt{p}$ | Mertens sum $\sum_{3 \le p \le X} \frac{1}{p}$ | Certified $|\operatorname{Per}(f,\mathbb{F}_p)| = 1$ primes $\le X$ |
+| Prime cutoff $X$ | Odd primes $\le X$ | Mean $\lvert \operatorname{Per}(f,\mathbb{F}_p)\rvert / \sqrt{p}$ | Mertens sum $\sum_{3 \le p \le X} \frac{1}{p}$ | Certified $\lvert \operatorname{Per}(f,\mathbb{F}_p)\rvert = 1$ primes $\le X$ |
 | ---: | ---: | ---: | ---: | :--- |
 | $1{,}000$ | $167$ | $1.25439$ | $1.6981$ | $2$ ($p = 3, 61$) |
 | $10{,}000$ | $1{,}228$ | $1.26464$ | $1.9831$ | $3$ ($p = 3, 61, 1301$) |

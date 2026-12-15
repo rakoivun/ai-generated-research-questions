@@ -38,7 +38,7 @@ $$
 
 Exact functional-graph peeling across all $3{,}244$ odd primes $p \le 30{,}000$ in [experiments.py](experiments.py) ([results.json](results.json))—verified further in C++ across all $9{,}591$ odd primes $p \le 100{,}000$—confirms all three Galois-rank plateaus **and** exposes why multi-step polynomial dynamics cannot be reduced naively to $1$-step random mappings:
 
-| Polynomial $f(x)$ | $G_f$ | $1$-step $\sigma^2_{\text{obs}}$ ($p \le 30\text{k}$) | Proper iterate? | Pred $\sqrt{\frac{\pi}{2\sigma_{\text{eff}}^2}}$ | Obs $\mathbb{E}\!\left[\frac{|\operatorname{Per}|}{\sqrt{p}}\right]$ ($p \le 100\text{k}$) | Pred $\frac{2}{\sigma_{\text{eff}}^2}$ | Obs $\mathbb{E}\!\left[\frac{|\operatorname{Per}|^2}{p}\right]$ ($p \le 100\text{k}$) |
+| Polynomial $f(x)$ | $G_f$ | $1$-step $\sigma^2_{\text{obs}}$ ($p \le 30\text{k}$) | Proper iterate? | Pred $\sqrt{\frac{\pi}{2\sigma_{\text{eff}}^2}}$ | Obs $\mathbb{E}\!\left[\frac{\lvert \operatorname{Per}\rvert}{\sqrt{p}}\right]$ ($p \le 100\text{k}$) | Pred $\frac{2}{\sigma_{\text{eff}}^2}$ | Obs $\mathbb{E}\!\left[\frac{\lvert \operatorname{Per}\rvert^2}{p}\right]$ ($p \le 100\text{k}$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | $q_1(x) = x^2 + 1$ | $S_2$ | $0.9964$ | No | **$1.2533$** | **$1.2404$** | **$2.0000$** | **$1.9596$** |
 | $f_1(x) = x^3 + x^2 + x + 1$ | $S_3$ | $0.9966$ | No | **$1.2533$** | **$1.2449$** | **$2.0000$** | **$1.9690$** |
