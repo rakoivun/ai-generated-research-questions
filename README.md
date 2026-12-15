@@ -13,7 +13,7 @@ Finding a valid or previously unstated mathematical relationship is much easier 
 | [003](questions/003/README.md) | Boolean maps | Sub-exponential image-deficit barrier in affine-free bounded-collision maps | [Question.lean](questions/003/Question.lean) | `open-status-unconfirmed` |
 | [004](questions/004/README.md) | Quantum / Harmonic analysis | Computational limits of quantum topological observability | [Question.lean](questions/004/Question.lean) | `open-status-unconfirmed` |
 | [005](questions/005/README.md) | Arithmetic dynamics | Bounded-attractor collapse primes in polynomial dynamics over $\mathbb{F}_p$ | [Question.lean](questions/005/Question.lean) | `open-problem-family` |
-| [006](questions/006/README.md) | Arithmetic dynamics | Monodromy-rank Rayleigh scaling of periodic attractors over $\mathbb{F}_p$ | [Question.lean](questions/006/Question.lean) | `open-status-unconfirmed` |
+| [006](questions/006/README.md) | Arithmetic dynamics | Degree-independent Rayleigh universality and rational periodic-attractor invariants across $\mathbb{Z}[x]$ | [Question.lean](questions/006/Question.lean) | `open-status-unconfirmed` |
 
 ## Layout & verification
 

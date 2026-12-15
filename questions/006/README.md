@@ -1,65 +1,66 @@
-# Question 006 · Monodromy-rank Rayleigh scaling of periodic attractors in polynomial dynamics over $\mathbb{F}_p$
+# Question 006 · Degree-independent Rayleigh universality and rational periodic-attractor invariants across $\mathbb{Z}[x]$
 
-> Across primes $p \to \infty$, does the rescaled periodic-attractor size $|\operatorname{Per}(f, \mathbb{F}_p)| / \sqrt{p}$ of every non-exceptional integer polynomial $f \in \mathbb{Z}[x]$ (not conjugate to a proper iterate $g^k$, $k \ge 2$) converge in all moments to a **Rayleigh distribution** $\mathrm{Rayleigh}\!\left(1 / \sigma(f)\right)$ whose scale is governed solely by the **monodromy permutation rank** $\sigma^2(f) = \operatorname{rank}\!\left(\mathrm{Gal}(f(x) - t / \mathbb{Q}(t))\right) - 1$:
-> $$
-> \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{|\operatorname{Per}(f, \mathbb{F}_p)|}{\sqrt{p}} = \sqrt{\frac{\pi}{2\,\sigma^2(f)}}, \qquad \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{|\operatorname{Per}(f, \mathbb{F}_p)|^2}{p} = \frac{2}{\sigma^2(f)}\;?
-> $$
+> 1. **Universal degree-independent law:** Does **every** non-exceptional, indecomposable, symmetry-free integer polynomial $f \in \mathbb{Z}[x]$ ($\deg f \ge 2$) obey the **exact same** asymptotic periodic-attractor law across primes—**regardless of its degree $d$ and coefficients**:
+>    $$
+>    \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert^2}{p} = \mathbf{2}, \qquad \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert}{\sqrt{p}} = \mathbf{\sqrt{\frac{\pi}{2}}}\;?
+>    $$
+> 2. **Rational scaling spectrum across all polynomials:** More generally, for **every** non-exceptional polynomial $f \in \mathbb{Z}[x]$ (allowing arbitrary functional chaining, semiconjugacies, and symmetries), does $\lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert^2}{p} = \kappa(f)$ exist as an **exact positive rational invariant $\kappa(f) \in \mathbb{Q}_{>0}$**?
 
-**Status:** `open-status-unconfirmed` · `evidence-supported` (split from [Question 005](../005/README.md) to isolate the bulk $\Theta(\sqrt{p})$ scaling law from the extreme $1/p$ lower-tail collapse primes; formalized in Lean 4.12.0 via the exact rational Rayleigh moment tower; no proof supplied; see Section 3 and [references.md](references.md) for relation to the classic Pollard-$\rho$ quadratic heuristic and Arney–Bender constrained random mappings).
+**Status:** `open-status-unconfirmed` · `evidence-supported` (split and generalized from [Question 005](../005/README.md) to state a universal bulk scaling law over **all** non-exceptional $f \in \mathbb{Z}[x]$; formalized via `∀ f : IntPoly` in Lean 4.12.0 with zero proofs, `sorry`, or axioms; supported by sweeps across degrees $2$ through $8$ uncovering the rational spectrum $\kappa(f) \in \{2, 1, \frac{2}{3}, 4, \frac{3}{4}\}$).
 
 ---
 
 ## 1. Precise mathematical question
 
-A deterministic polynomial $f \in \mathbb{Z}[x]$ of degree $d \ge 2$ is manifestly **not** a uniform random mapping at step $1$: every residue $y \in \mathbb{F}_p$ has at most $d$ preimages rather than a $\mathrm{Poisson}(1)$ count, and an indecomposable cubic misses $1/3 \approx 33.33\%$ of $\mathbb{F}_p$ rather than $1/e \approx 36.79\%$. Which parts of this algebraic non-randomness wash out under repeated modular wrap-around, and which parts permanently shift the asymptotic size of the periodic attractor $\operatorname{Per}(f, \mathbb{F}_p)$?
+Let $f(x) = \sum_{i=0}^d c_i x^i \in \mathbb{Z}[x]$ have degree $d \ge 2$, and let $\operatorname{Per}(f, \mathbb{F}_p) = \{x \in \mathbb{F}_p : \exists k \ge 1,\; f_p^k(x) = x\}$ be its periodic attractor modulo $p$. Call $f$ **non-exceptional** (`Q006.IsNonExceptional f`) if $f$ is neither:
+- a **Schur permutation polynomial** (bijective modulo infinitely many primes, where $\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert = p$), nor
+- a **dynamical monomial / Chebyshev–Dickson conjugate** ($f(x) = C \cdot D_d(x + s, b) - s$ over $\mathbb{Q}$ with $b = 0$ or $C^2 b^{d-1} = 1$).
 
-Let $G_f = \mathrm{Gal}(f(x) - t / \mathbb{Q}(t)) \le S_d$ denote the monodromy Galois group of $f$, and let $\operatorname{rank}(G_f)$ denote the number of orbits of $G_f$ on ordered pairs $\{1, \dots, d\}^2$. By Chebotarev's density theorem and Burnside's lemma, the asymptotic $1$-step ordered-pair coalescence variance modulo $p$ is an **exact positive integer**:
-$$
-\sigma^2(f) = \lim_{p \to \infty} \frac{1}{p} \sum_{y \in \mathbb{F}_p} |f_p^{-1}(y)|\bigl(|f_p^{-1}(y)| - 1\bigr) = \operatorname{rank}(G_f) - 1.
-$$
-- When $f$ is **indecomposable** (e.g., $x^2 + 1$, $x^3 + x^2 + x + 1$, $x^4 + x + 1$), $G_f$ acts $2$-transitively ($\operatorname{rank}(G_f) = 2$), forcing $\sigma^2(f) = \mathbf{1}$ despite bounded maximum in-degree $d$.
-- When $f = h \circ g$ is **decomposable** (e.g., $c_4(x) = (x^2 + 1)^2 + 2$ with $G_{c_4} \cong D_4$, $\operatorname{rank} = 3$; or $c_8(x) = ((x^2 + 1)^2 + 2)^2 + 3$ with $G_{c_8} \cong S_2 \wr S_2 \wr S_2$, $\operatorname{rank} = 4$), extra root-pair orbits raise $\sigma^2(f)$ to **$2$** and **$3$**.
+[Question.lean](Question.lean) formalizes two universal propositions over `∀ f : IntPoly`:
 
-**Question 006 ([Question.lean](Question.lean)):**
-1. **Indecomposable cubic Rayleigh law (`Q006.cubicUnitRayleighQuestion : Prop`):** For $f_1(x) = x^3 + x^2 + x + 1$ ($\sigma^2 = 1$), does the prime-averaged $2k$-th rescaled periodic moment converge for every $k \ge 1$ to the unit Rayleigh moment $2^k k!$:
+1. **Degree-independent Rayleigh universality (`Q006.universalDegreeIndependentLaw : Prop`):**
+   If $f \in \mathbb{Z}[x]$ is non-exceptional, functionally indecomposable over $\mathbb{Q}[x]$ ($f \ne h \circ g$ with $\deg g, \deg h \ge 2$), and has trivial affine symmetry ($\lvert\mathrm{Aut}_{\mathbb{F}_p}(f)\rvert = 1$ for all sufficiently large primes $p$), does every rescaled even moment ($k \ge 1$) converge to the standard $\mathrm{Rayleigh}(1)$ moment $2^k k!$:
    $$
-   \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{|\operatorname{Per}(f_1, \mathbb{F}_p)|^{2k}}{p^k} = 2^k \, k!
+   \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert^{2k}}{p^k} = 2^k \, k!
    $$
-   (which by Carleman's moment determinacy condition uniquely determines the $\mathrm{Rayleigh}(1)$ limit law $u e^{-u^2/2}$ on $[0, \infty)$ and implies $\frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{|\operatorname{Per}(f_1, \mathbb{F}_p)|}{\sqrt{p}} \to \sqrt{\frac{\pi}{2}} \approx 1.25331$)?
-2. **Monodromy-rank hierarchy (`Q006.question : Prop`):** Do the non-iterate polynomials $f_1(x) = x^3 + x^2 + x + 1$ ($\sigma^2 = 1$), $c_4(x) = (x^2 + 1)^2 + 2$ ($\sigma^2 = 2$), and $c_8(x) = ((x^2 + 1)^2 + 2)^2 + 3$ ($\sigma^2 = 3$) obey the general $\mathrm{Rayleigh}(1 / \sigma)$ moment-tower law
+   (which by Carleman's moment determinacy condition uniquely characterizes the $\mathrm{Rayleigh}(1)$ limit distribution $u e^{-u^2/2}$ on $[0, \infty)$ and implies $\mathbb{E}_{p \le X}\!\left[\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert / \sqrt{p}\right] \to \sqrt{\pi / 2} \approx 1.25331$)?
+2. **Rational scaling invariant across all polynomials (`Q006.rationalAttractorInvariantLaw : Prop`):**
+   For *every* non-exceptional $f \in \mathbb{Z}[x]$ (including composite chains and symmetric maps), does there exist a positive rational constant $\kappa(f) = u / v \in \mathbb{Q}_{>0}$ such that
    $$
-   \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{|\operatorname{Per}(f, \mathbb{F}_p)|^{2k}}{p^k} = \frac{2^k \, k!}{\bigl(\sigma^2(f)\bigr)^k} \qquad (\forall k \ge 1),
+   \lim_{X \to \infty} \frac{1}{\pi_{\text{odd}}(X)} \sum_{3 \le p \le X} \frac{\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert^2}{p} = \frac{u}{v}\;?
    $$
-   shrinking mean periodic-set sizes to $\sqrt{\frac{\pi}{2}}$, $\sqrt{\frac{\pi}{4}}$, and $\sqrt{\frac{\pi}{6}}$ times $\sqrt{p}$ (and squared sizes to $2p$, $p$, and $\frac{2}{3}p$)?
 
 ---
 
-## 2. Empirical evidence and the proper-iterate exception
+## 2. Empirical spectrum across $\mathbb{Z}[x]$ (`κ(f) ∈ {2, 1, 2/3, 4, 3/4}`)
 
-Exact functional-graph peeling across all $3{,}244$ odd primes $p \le 30{,}000$ in [experiments.py](experiments.py) ([results.json](results.json))—verified further in C++ across all $9{,}591$ odd primes $p \le 100{,}000$—confirms all three Galois-rank plateaus **and** exposes why multi-step polynomial dynamics cannot be reduced naively to $1$-step random mappings:
+Exact functional-graph peeling across primes up to $p = 20{,}000$–$100{,}000$ ([experiments.py](experiments.py), [results.json](results.json)) demonstrates both **degree-independence** at $\kappa = 2$ and **rational jumps** whenever chaining or dynamical symmetries are present:
 
-| Polynomial $f(x)$ | $G_f$ | $1$-step $\sigma^2_{\text{obs}}$ ($p \le 30\text{k}$) | Proper iterate? | Pred $\sqrt{\frac{\pi}{2\sigma_{\text{eff}}^2}}$ | Obs $\mathbb{E}\!\left[\frac{\lvert \operatorname{Per}\rvert}{\sqrt{p}}\right]$ ($p \le 100\text{k}$) | Pred $\frac{2}{\sigma_{\text{eff}}^2}$ | Obs $\mathbb{E}\!\left[\frac{\lvert \operatorname{Per}\rvert^2}{p}\right]$ ($p \le 100\text{k}$) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| $q_1(x) = x^2 + 1$ | $S_2$ | $0.9964$ | No | **$1.2533$** | **$1.2404$** | **$2.0000$** | **$1.9596$** |
-| $f_1(x) = x^3 + x^2 + x + 1$ | $S_3$ | $0.9966$ | No | **$1.2533$** | **$1.2449$** | **$2.0000$** | **$1.9690$** |
-| $g_4(x) = x^4 + x + 1$ | $S_4$ | $0.9965$ | No | **$1.2533$** | **$1.2543$** | **$2.0000$** | **$1.9952$** |
-| $c_4(x) = (x^2 + 1)^2 + 2$ | $D_4$ | $1.9927$ | No | **$0.8862$** | **$0.8834$** | **$1.0000$** | **$0.9914$** |
-| $c_6(x) = (x^2+1)^3 + (x^2+1) + 1$ | $S_2 \wr S_3$ | $1.9935$ | No | **$0.8862$** | **$0.8925$** *(50k)* | **$1.0000$** | **$1.0072$** *(50k)* |
-| $c_8(x) = ((x^2 + 1)^2 + 2)^2 + 3$ | $S_2^{\wr 3}$ | $2.9896$ | No | **$0.7236$** | **$0.7207$** *(50k)* | **$0.6667$** | **$0.6579$** *(50k)* |
-| $q_1^{(2)}(x) = (x^2 + 1)^2 + 1$ | $D_4$ | $1.9930$ | **Yes ($q_1 \circ q_1$)** | **$1.2533$** | **$1.2404$** | **$2.0000$** | **$1.9596$** |
+| Polynomial $f(x) \in \mathbb{Z}[x]$ | $\deg$ | Structural regime | Pred $\kappa(f)$ | Obs $\mathbb{E}\!\left[\frac{\lvert\operatorname{Per}\rvert^2}{p}\right]$ ($p \le 20\text{k}$) | Obs $\mathbb{E}\!\left[\frac{\lvert\operatorname{Per}\rvert^2}{p}\right]$ ($p \le 60\text{k–}100\text{k}$) |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| $x^2 + 1$ | $2$ | Indecomposable, $\lvert\mathrm{Aut}\rvert = 1$ | **$2$** | $1.9693$ | **$1.9596$** |
+| $x^3 + x^2 + x + 1$ | $3$ | Indecomposable, $\lvert\mathrm{Aut}\rvert = 1$ | **$2$** | $1.9708$ | **$1.9690$** |
+| $x^4 + x + 1$ | $4$ | Indecomposable, $\lvert\mathrm{Aut}\rvert = 1$ | **$2$** | $1.9760$ | **$1.9952$** |
+| $x^5 + x^2 + 1$ | $5$ | Indecomposable, $\lvert\mathrm{Aut}\rvert = 1$ | **$2$** | $2.0125$ | **$2.0038$** *(25k)* |
+| $(x^2 + 1)^2 + 2$ | $4$ | $2$-chain (non-iterate), $\lvert\mathrm{Aut}\rvert = 1$ | **$1$** | $0.9961$ | **$0.9914$** |
+| $((x^2 + 1)^2 + 2)^2 + 3$ | $8$ | $3$-chain (non-iterate), $\lvert\mathrm{Aut}\rvert = 1$ | **$2/3$** | $0.6534$ | **$0.6579$** *(50k)* |
+| $x^3 + 2x$ | $3$ | Indecomposable, odd symmetry ($\lvert\mathrm{Aut}\rvert = 2$) | **$4$** | $4.0289$ | **$4.0232$** *(60k)* |
+| $x^4 + 2x$ | $4$ | $\mathbb{Z}/3\mathbb{Z}$ symmetry ($6$ on $p \equiv 1 \bmod 3$, $2$ on $p \equiv 2 \bmod 3$) | **$4$** | $3.9317$ | **$3.9474$** *(60k)* |
+| $x^6 + 2x^2$ | $6$ | Semiconjugate via $x^2$ to $w(w + 2)^2$ | **$3/4$** | $0.7420$ | **$0.7398$** *(40k)* |
+| $(x^2 + 1)^2 + 1$ | $4$ | Proper $2$nd iterate $q(q(x))$, $\operatorname{Per} = \operatorname{Per}(x^2 + 1)$ | **$2$** | $1.9693$ | **$1.9596$** |
 
-Look at the contrast between the two quartics $(x^2 + 1)^2 + 2$ and $(x^2 + 1)^2 + 1$:
-- Both have monodromy group $D_4$ and identical asymptotic $1$-step coalescence variance $\sigma^2_{\text{1-step}} = 2$.
-- Yet $(x^2 + 1)^2 + 1 = q_1(q_1(x))$ is a **proper iterate**, so $\operatorname{Per}(q_1 \circ q_1) = \operatorname{Per}(q_1)$ identically at every prime (`M_2 = 1.9596`), defying memoryless $1$-step Arney–Bender random mappings—whereas shifting the outer constant by $1$ to $(x^2 + 1)^2 + 2$ destroys the iterate alignment and drops `M_2` by half to `0.9914`!
+Three competing mechanisms explain the entire table:
+1. **Degree washes out ($\kappa = 2$):** For any asymmetric indecomposable polynomial, $G_f = \mathrm{Gal}(f(x) - t / \mathbb{Q}(t))$ is $2$-transitive ($\sigma^2 = 1$), so higher degree ($d = 2, 3, 4, 5, \dots$) never changes the $\mathrm{Rayleigh}(1)$ loop law.
+2. **Chaining divides $\kappa$ ($\kappa = 2 / r$):** Chaining $r$ independent polynomials increases the $1$-step collision rate to $\sigma^2 = r$ (Arney & Bender, 1982), shrinking $\kappa$ to $2/r$—*unless* the chain is a proper iterate $g^k$, where $\operatorname{Per}(g^k) = \operatorname{Per}(g)$.
+3. **Symmetry multiplies $\kappa$ ($\kappa = 2 \cdot \mathbb{E}_p[\lvert\mathrm{Aut}_{\mathbb{F}_p}(f)\rvert]$):** An $m$-fold symmetry folds $\mathbb{F}_p$ into $p/m$ orbits ($\div \sqrt{m}$ quotient cycles) while lifting each quotient cycle to $m$ twin points ($\times m$), multiplying $\lvert\operatorname{Per}\rvert^2 / p$ by $(\sqrt{m})^2 = m$ (e.g., $x^3 + 2x$ doubles $\kappa$ to $4$; $x^4 + 2x$ gives $6$ on half of primes and $2$ on the other half, averaging to $4$).
 
 ---
 
 ## 3. Why this matters (relevance and limitations)
 
-- **50-year theoretical gap behind Pollard's $\rho$ and pseudorandom walks:** Since Pollard (1975), integer factorization and discrete-logarithm algorithms have relied on the unproved heuristic that polynomial iteration modulo $p$ collides on a $\Theta(\sqrt{p})$ state space. Current rigorous theorems for fixed low-degree polynomials over $\mathbb{F}_p$ cannot even establish $|\operatorname{Per}(f, \mathbb{F}_p)| = O(p^{0.99})$ across all large primes or $\Omega(p^{0.01})$ across most primes (Juul et al., 2016; Chang et al., 2018).
-- **Pinpointing what survives vs. washes out of deterministic formulas:** Shows that single-step bounded degree ($d \le 3$) and non-Poisson leaf density ($1/3 \ne 1/e$) completely wash out whenever $G_f$ is $2$-transitive ($\sigma^2 = 1$), whereas imprimitivity ($G_f$ of rank $\ge 3$ without proper-iterate conjugacy) permanently compresses the periodic attractor by $1 / \sqrt{\operatorname{rank}(G_f) - 1}$.
-- **Complementary to [Question 005](../005/README.md):** Question 006 governs the **bulk** distribution of $|\operatorname{Per}(f, \mathbb{F}_p)| / \sqrt{p}$ across almost all primes, whereas [Question 005](../005/README.md) probes the **extreme $O(1/p)$ lower tail** ($|\operatorname{Per}(f, \mathbb{F}_p)| \le C$) where a negligible $\sim \ln \ln X$ set of primes collapses without affecting bulk moments.
-- **Limitations:** For $\sigma^2 = 1$ quadratics ($x^2 + c$), the $\sqrt{\pi p / 2}$ law is well-known open folklore; the newer element here is the explicit Galois-rank law $\sigma^2(f) = \operatorname{rank}(G_f) - 1$ across decomposable non-iterate polynomials (requiring exclusion not only of monomial/Chebyshev maps and proper iterates $g^k$, but potentially generalized Ritt semi-conjugates; see [references.md](references.md) and [significance.md](significance.md)).
+- **Rigorous foundation for cryptographic walk & factoring algorithms:** Pollard's $\rho$ factoring and discrete-logarithm algorithms (Pollard, 1975) rely on polynomial walks hitting cycles in $\Theta(\sqrt{p})$ steps—yet after 50 years, no fixed polynomial $f \in \mathbb{Z}[x]$ has even been proved to satisfy $\lvert\operatorname{Per}(f, \mathbb{F}_p)\rvert = O(p^{0.99})$ across all large primes. Question 006 also shows **concrete design rules** for polynomial walks and PRNGs: higher degree ($x^5 + x^2 + 1$) gives **zero speedup or state-space expansion** over $x^2 + 1$, chaining distinct polynomials shrinks the recurrent loop space by $1/r$, and odd/cyclic symmetry **expands** the recurrent loop space by $m\times$ (slowing Pollard-$\rho$ cycle detection by $\sqrt{m}$).
+- **Structural invariant in arithmetic dynamics:** Proposes a concrete rational invariant $\kappa : \mathbb{Z}[x]_{\text{non-exc}} \to \mathbb{Q}_{>0}$ linking Ritt polynomial decomposition, dynamical automorphism groups, and random-mapping universality.
+- **Limitations:** While the $\kappa = 2$ case for $x^2 + c$ is classic open folklore, the general universality across all degrees and the rationality of $\kappa(f)$ across arbitrary Ritt compositions/semiconjugacies (such as $x^6 + 2x^2 \to 3/4$) are unproved and novelty-unconfirmed; see [references.md](references.md) and [significance.md](significance.md).
 
 ---
 
