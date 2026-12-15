@@ -34,6 +34,11 @@ jobs:
           g++ -O3 -std=c++17 boolean_decay.cpp -o boolean_decay
           python verify.py ./boolean_decay
 
+      - name: Compile and verify Question 005 C++ total-collapse prime scanner
+        run: |
+          g++ -O3 -std=c++17 questions/005/collapse_scan.cpp -o collapse_scan -pthread
+          ./collapse_scan --max-p 6000000 --verify
+
       - name: Check agent package syntax and CLI
         run: |
           python -m py_compile agent/*.py

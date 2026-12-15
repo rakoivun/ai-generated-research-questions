@@ -6,17 +6,21 @@ import Std
 Motivated by an autonomous `Qwen3-32B` discovery cycle (`Q#8` in the non-Boolean domains batch)
 on the sparse non-monomial, non-Chebyshev polynomial
 `f(x) = x³ + x² + x + 1 = (x + 1)(x² + 1) ∈ ℤ[x]` reduced modulo primes `p`, together with an
-exhaustive functional-graph sweep across all `6,056` odd primes `p ≤ 60,000`.
+exhaustive functional-graph sweep across all `6,056` odd primes `p ≤ 60,000` and an exact two-stage
+C++ verification (`collapse_scan.cpp`) across all `5,761,454` odd primes `p ≤ 100,000,000`.
 
-Empirical tension:
+Empirical & algebraic tension (extending the fixed-target total-collapse framework of Zhuk, 2026
+and unicyclic quadratic functional-graph studies of Mans–Sha–Shparlinski–Sutantyo, 2019 to a cubic
+with irreducible fixed-point polynomial `Φ₁(x) = f(x) - x = x³ + x² + 1`, `disc(Φ₁) = -31`):
 - Across odd primes `p ≤ 60,000`, the mean rescaled periodic-set cardinality
   `|Per(f, 𝔽_p)| / √p ≈ 1.25250` matches Flajolet–Odlyzko's uniform random-mapping constant
   `√(π / 2) ≈ 1.25331` to three decimal places.
-- Yet uniform random mappings on `p` elements have probability `1 / p` of collapsing into a
-  single-fixed-point spanning tree (`|Per| = 1`), and Mertens' theorem `∑_{p ≤ X} 1/p ~ log log X`
-  diverges—heuristically predicting **infinitely many total-collapse primes** (`|Per(f, 𝔽_p)| = 1`,
-  observed at `p = 3, 61, 1301`, plus `max_cycle ≤ 2` collapses up to `p = 17959` and `33073`),
-  which obstructs any uniform unconditional cycle-length lower bound `L_max(p) → ∞` across all primes!
+- Although `|Per(f, 𝔽_p)| = 1` is algebraically forbidden whenever `(-31 / p) = +1` (`1/2` of all
+  primes) or when the unique moving fixed point `x_*(p)` has preimage discriminant
+  `(-3 x_*² - 2 x_* - 3 / p) = -1` (another `1/4` of all primes, for `p > 3`), Cayley's `1 / p`
+  spanning-tree heuristic combined with Mertens' divergent sum `∑_{p ≤ X} 1/p ~ log log X` predicts
+  **infinitely many total-collapse primes** (`|Per(f, 𝔽_p)| = 1`, certified up to `10⁸` at
+  `p = 3, 61, 1301, 5910607`, where `𝔽_{5910607}` drains into `x_* = 2367793` at tree depth `5439`).
 
 **Question 005** formalizes both:
 1. `infinitelyManyTotalCollapsePrimes : Prop` — Do infinitely many primes `p` collapse the entire
