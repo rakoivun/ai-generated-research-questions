@@ -2,7 +2,7 @@
 
 > Does the sparse non-exceptional cubic $f(x) = x^3 + x^2 + x + 1 \bmod p$ admit **infinitely many primes $p$** with a uniformly bounded periodic attractor $|\operatorname{Per}(f, \mathbb{F}_p)| \le C$ (or even a single global fixed-point attractor $|\operatorname{Per}(f, \mathbb{F}_p)| = 1$), or does $|\operatorname{Per}(f, \mathbb{F}_p)| \to \infty$ as $p \to \infty$?
 
-**Status:** `open-problem-family` · `evidence-supported` (seeded by `Q#8` from a local `Qwen3-32B` discovery batch on `polynomials_finite_fields`; extended via an exact two-stage C++ scan across all $5{,}761{,}454$ odd primes $p \le 10^8$, uncovering four total-collapse primes $p \in \{3, 61, 1301, 5910607\}$; formalized in Lean 4.12.0 with no proof claims. Closely parallels Question 5.2 of Zhuk, 2026 on fixed-target total-collapse primes—see Section 3 and [references.md](references.md)).
+**Status:** `open-problem-family` · `evidence-supported` (seeded by `Q#8` from a local `Qwen3-32B` discovery batch on `polynomials_finite_fields`; extended via an exact two-stage C++ scan across all $5{,}761{,}454$ odd primes $p \le 10^8$, uncovering four total-collapse primes $p \in \{3, 61, 1301, 5910607\}$; formalized in Lean 4.12.0 with no proof claims. Isolates the **extreme $O(1/p)$ lower tail**, while companion [Question 006](../006/README.md) isolates the **bulk $\Theta(\sqrt{p})$ Rayleigh scaling law**; closely parallels Question 5.2 of Zhuk, 2026 on fixed-target total-collapse primes—see Section 3 and [references.md](references.md)).
 
 ---
 
